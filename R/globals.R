@@ -277,9 +277,3 @@ utils::globalVariables(
     "right_side_retroelement"
   )
 )
-
-# This function will never be called it is just to supress NOTEs in R CMD check
-# See https://r-pkgs.org/dependencies-in-practice.html#how-to-not-use-a-package-in-imports
-ignore_unused_imports <- function() {
-  liftOver::cur
-}
