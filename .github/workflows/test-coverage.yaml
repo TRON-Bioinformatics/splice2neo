@@ -8,6 +8,14 @@ on:
 
 name: test-coverage
 
+env:
+  # Ensure actions do NOT use renv, as these should work without. Only
+  # the R sessions from within Pixi should use them.
+  RENV_CONFIG_AUTOLOADER_ENABLED: false
+  # Ensure pak still installs system dependencies. This would be disabled in the
+  # .Rprofile to allow Pixi to take care of this job.
+  PKG_SYSREQS: true
+
 jobs:
   test-coverage:
     runs-on: ubuntu-latest

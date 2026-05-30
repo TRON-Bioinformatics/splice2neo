@@ -8,3 +8,7 @@ vignettes/*.html
 vignettes/*.R
 /doc/
 /Meta/
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml

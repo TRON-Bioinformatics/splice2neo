@@ -9,6 +9,11 @@ on:
 
 name: R-CMD-check
 
+env:
+  # Ensure actions do NOT use renv, as these should work without. Only
+  # the R sessions from within Pixi should use them.
+  RENV_CONFIG_AUTOLOADER_ENABLED: false
+
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
@@ -39,6 +44,12 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      # On other OSes pak does not resolve system dependencies, but on Ubuntu
+      # it is needed.
+      - name: Set PKG_SYSREQS on Linux
+        if: contains(matrix.config.os, 'ubuntu')
+        run: echo "PKG_SYSREQS=true" >> $GITHUB_ENV
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
@@ -52,6 +63,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # Ensure pak still installs system dependencies. This would be disabled in
+      # the .Rprofile to allow Pixi to take care of this job.
+      PKG_SYSREQS: true
     steps:
       - uses: actions/checkout@v3
 

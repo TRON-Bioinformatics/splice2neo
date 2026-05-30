@@ -1,3 +1,8 @@
+^renv$
+^renv\.lock$
+^\.pixi$
+^pixi\.toml$
+^pixi\.lock$
 ^splice2neo\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$

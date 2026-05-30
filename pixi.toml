@@ -1,0 +1,63 @@
+[workspace]
+channels = ["conda-forge", "nodefaults"]
+name = "splice2neo"
+platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+
+[tasks]
+# All R tasks run within the renv profile.
+install-deps = { cmd = "R -q -e 'renv::restore()'", description = "Ensure all dependencies are installed" }
+install = { cmd = """\
+                  R -q -e 'renv::install(".")'\
+                  """, depends-on = ["install-deps"], description = "Install the package itself into the Pixi environment." }
+test-installed = { cmd = """\
+               R -q -e 'testthat::test_local(load_package = "installed")'\
+               """, depends-on = ["install"], description = "Run tests on the installed version of splice2neo." }
+installed-shell = { cmd = "R", depends-on = ["install"], description = "Open an R shell with splice2neo installed." }
+lock-r = { cmd = """\
+                 R -q -e 'renv::snapshot()'\
+                 """, description = "Record the current dependencies in the renv.lock file." }
+
+[dependencies]
+bzip2 = ">=1.0.8,<2"
+cmake = ">=4.3.3,<5"
+expat = ">=2.8.1,<3"
+freetype = ">=2.14.3,<3"
+git = ">=2.54.0,<3"
+icu = ">=78.3,<79"
+libcurl = ">=8.20.0,<9"
+libpng = ">=1.6.58,<2"
+libuv = ">=1.52.1,<2"
+libxml2-devel = ">=2.15.3,<3"
+make = ">=4.4.1,<5"
+openssl = ">=3.6.2,<4"
+pandoc = ">=3.9.0.2,<4"
+pkg-config = ">=0.29.2,<0.30"
+qpdf = ">=12.3.2,<13"
+r-base = ">=4.5.3,<4.6"
+r-pak = ">=0.9.5,<0.10"
+xorg-libx11 = ">=1.8.13,<2"
+xz = ">=5.8.3,<6"
+zlib = ">=1.3.2,<2"
+
+[feature.dev]
+channels = ["nodefaults", "conda-forge"]
+
+[feature.dev.dependencies]
+radian = ">=0.6.15,<0.7"
+less = ">=692,<693"
+
+[feature.dev.tasks]
+install-devtools = { cmd = """\
+                           R -q -e 'renv::install("devtools")'\
+                           """, depends-on = ["install-deps"], description = "Install the devtools package into the dev environment for basic R dev tasks." }
+dev-test = { cmd = """\
+                   R -q -e 'devtools::load_all(); devtools::test()'\
+                   """, description = "Test the package using devtools.", depends-on = [
+  "install-devtools"
+], default-environment = "dev" }
+dev-interactive = { cmd = "radian", description = "Spawn an interactive radian session for nice CLI based development.", depends-on = [
+  "install-devtools"
+], default-environment = "dev" }
+
+[environments]
+dev = { features = ["dev"] }
