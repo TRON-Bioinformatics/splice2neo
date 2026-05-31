@@ -75,6 +75,16 @@ tombi = ">=1.1.0,<2"
 style-toml = { cmd = "tombi format **/*.toml", default-environment = "style-toml" }
 lint-toml = { cmd = "tombi format --check **/*.toml", default-environment = "style-toml" }
 
+[feature.style-md.dependencies]
+mdformat = ">=0.7.22,<0.8"
+mdformat-tables = ">=1.0.0,<2"
+mdformat-gfm = ">=1.0.0,<2"
+
+[feature.style-md.tasks]
+style-md = { cmd = "mdformat --wrap 80 **/*.md", default-environment = "style-md" }
+lint-md = { cmd = "mdformat --check --wrap 80 **/*.md", default-environment = "style-md" }
+
 [environments]
 dev = { features = ["dev"] }
 style-toml = { features = ["style-toml"], no-default-feature = true }
+style-md = { features = ["style-md"], no-default-feature = true }
