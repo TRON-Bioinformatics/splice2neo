@@ -53,16 +53,25 @@ For a more detailed description and a full example workflow see the [vignette](h
 ## Installation
 
 The R package splice2neo is not yet on [CRAN](https://CRAN.R-project.org) or
-[Bioconductor](https://www.bioconductor.org/). Therefore, you need to install splice2neo
-from [github](https://github.com/TRON-Bioinformatics/splice2neo). 
+[Bioconductor](https://www.bioconductor.org/). Therefore, you need to install
+splice2neo from [github](https://github.com/TRON-Bioinformatics/splice2neo).
+Since it uses non-standard dependencies, we recommend
+[`pak`](https://pak.r-lib.org/) to install this package and its dependencies:
 
 ```{r, eval=FALSE}
-if (!requireNamespace("remotes", quietly = TRUE)) {
-  install.packages("remotes")
+if (!requireNamespace("pak", quietly = TRUE)) {
+  install.packages("pak")
 }
 
-remotes::install_github("TRON-Bioinformatics/splice2neo")
+pak::pak("TRON-Bioinformatics/splice2neo")
 ```
+
+During the install, `pak` will also tell you if you are missing system packages.
+However, to ensure a known-good software environment is used, we provide
+[Pixi](https://pixi.prefix.dev) infrastructure where all system packages and
+their versions needed to install `splice2neo` are recorded. Further, we provide
+[`renv`](https://rstudio.github.io/renv/) infrastructure to install exactly
+the same `R` packages as were used during development.
 
 ### Docker image
 

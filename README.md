@@ -58,15 +58,26 @@ The R package splice2neo is not yet on
 [CRAN](https://CRAN.R-project.org) or
 [Bioconductor](https://www.bioconductor.org/). Therefore, you need to
 install splice2neo from
-[github](https://github.com/TRON-Bioinformatics/splice2neo).
+[github](https://github.com/TRON-Bioinformatics/splice2neo). Since it
+uses non-standard dependencies, we recommend
+[`pak`](https://pak.r-lib.org/) to install this package and its
+dependencies:
 
 ``` r
-if (!requireNamespace("remotes", quietly = TRUE)) {
-  install.packages("remotes")
+if (!requireNamespace("pak", quietly = TRUE)) {
+  install.packages("pak")
 }
 
-remotes::install_github("TRON-Bioinformatics/splice2neo")
+pak::pak("TRON-Bioinformatics/splice2neo")
 ```
+
+During the install, `pak` will also tell you if you are missing system
+packages. However, to ensure a known-good software environment is used,
+we provide [Pixi](https://pixi.prefix.dev) infrastructure where all
+system packages and their versions needed to install `splice2neo` are
+recorded. Further, we provide [`renv`](https://rstudio.github.io/renv/)
+infrastructure to install exactly the same `R` packages as were used
+during development.
 
 ### Docker image
 
@@ -87,6 +98,8 @@ library(splice2neo)
 
 # load human genome reference sequence
 requireNamespace("BSgenome.Hsapiens.UCSC.hg19", quietly = TRUE)
+#> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+#> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
 bsg <- BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19
 ```
 
@@ -100,7 +113,7 @@ junc_df <- dplyr::tibble(
 )
 
 junc_df
-#> # A tibble: 3 × 1
+#> # A tibble: 3 x 1
 #>   junc_id                   
 #>   <chr>                     
 #> 1 chr2:152389996-152392205:-
@@ -116,7 +129,7 @@ the splice junction and that may be affected by the junction.
 ``` r
 junc_df %>% 
   add_tx(toy_transcripts)
-#> # A tibble: 21 × 3
+#> # A tibble: 21 x 3
 #>    junc_id                    tx_id           tx_lst      
 #>    <chr>                      <chr>           <named list>
 #>  1 chr2:152389996-152392205:- ENST00000409198 <GRanges>   
@@ -129,7 +142,7 @@ junc_df %>%
 #>  8 chr2:152389996-152392205:- ENST00000604864 <GRanges>   
 #>  9 chr2:152389996-152392205:- ENST00000420924 <GRanges>   
 #> 10 chr2:179415981-179416357:- ENST00000342992 <GRanges>   
-#> # ℹ 11 more rows
+#> # i 11 more rows
 ```
 
 ### 3 Modify transcripts with junctions
@@ -140,7 +153,7 @@ junction positions, the context sequence.
 
 ``` r
 toy_junc_df 
-#> # A tibble: 17 × 2
+#> # A tibble: 17 x 2
 #>    junc_id                    tx_id          
 #>    <chr>                      <chr>          
 #>  1 chr2:152389996-152392205:- ENST00000409198
@@ -164,26 +177,26 @@ toy_junc_df
 
 toy_junc_df %>% 
   add_context_seq(transcripts = toy_transcripts, size = 400, bsg = bsg)
-#> # A tibble: 17 × 8
+#> # A tibble: 17 x 8
 #>    junc_id      tx_id tx_mod_id junc_pos_tx cts_seq cts_junc_pos cts_size cts_id
 #>    <chr>        <chr> <chr>           <int> <chr>   <chr>           <int> <chr> 
-#>  1 chr2:152389… ENST… ENST0000…       16412 AAGAAG… 200               400 90bfc…
-#>  2 chr2:152389… ENST… ENST0000…       16517 AAGAAG… 200               400 26f77…
-#>  3 chr2:152389… ENST… ENST0000…       21620 AAGAAG… 0,200,1745,…     1945 f1f2c…
-#>  4 chr2:152388… ENST… ENST0000…       16412 AAGAAG… 200               400 d4f9e…
-#>  5 chr2:152388… ENST… ENST0000…       16517 AAGAAG… 200               400 c715a…
-#>  6 chr2:179415… ENST… ENST0000…       83789 TGGATT… 200               400 0128d…
-#>  7 chr2:179415… ENST… ENST0000…       84158 TGGATT… 0,200,569,7…      769 50119…
-#>  8 chr2:179415… ENST… ENST0000…       83789 TGGATT… 200               400 c5083…
-#>  9 chr2:179445… ENST… ENST0000…       59307 CGGGCT… 200               400 38759…
-#> 10 chr2:179446… ENST… ENST0000…       59288 TTATCT… 0,200,1089,…     1289 c4f9e…
-#> 11 chr2:179445… ENST… ENST0000…       58982 TGGCTA… 200               400 4796f…
-#> 12 chr2:179642… ENST… ENST0000…        4828 TAGAAG… 200               400 a4759…
-#> 13 chr2:179642… ENST… ENST0000…        4868 TAGACC… 0,200,302,5…      502 46a57…
-#> 14 chr2:179642… ENST… ENST0000…        4703 GTCTCC… 200               400 77c18…
-#> 15 chr2:152226… ENST… ENST0000…        3878 AAAACT… 0,76,3878,4…     4078 b8f7a…
-#> 16 chr2:152222… ENST… ENST0000…          76 AAAACT… 0,76,3878,4…     4078 b8f7a…
-#> 17 chr2:152388… ENST… ENST0000…       23165 AAGAAG… 0,200,1745,…     1945 f1f2c…
+#>  1 chr2:152389~ ENST~ ENST0000~       16412 AAGAAG~ 200               400 90bfc~
+#>  2 chr2:152389~ ENST~ ENST0000~       16517 AAGAAG~ 200               400 26f77~
+#>  3 chr2:152389~ ENST~ ENST0000~       21620 AAGAAG~ 0,200,1745,~     1945 f1f2c~
+#>  4 chr2:152388~ ENST~ ENST0000~       16412 AAGAAG~ 200               400 d4f9e~
+#>  5 chr2:152388~ ENST~ ENST0000~       16517 AAGAAG~ 200               400 c715a~
+#>  6 chr2:179415~ ENST~ ENST0000~       83789 TGGATT~ 200               400 0128d~
+#>  7 chr2:179415~ ENST~ ENST0000~       84158 TGGATT~ 0,200,569,7~      769 50119~
+#>  8 chr2:179415~ ENST~ ENST0000~       83789 TGGATT~ 200               400 c5083~
+#>  9 chr2:179445~ ENST~ ENST0000~       59307 CGGGCT~ 200               400 38759~
+#> 10 chr2:179446~ ENST~ ENST0000~       59288 TTATCT~ 0,200,1089,~     1289 c4f9e~
+#> 11 chr2:179445~ ENST~ ENST0000~       58982 TGGCTA~ 200               400 4796f~
+#> 12 chr2:179642~ ENST~ ENST0000~        4828 TAGAAG~ 200               400 a4759~
+#> 13 chr2:179642~ ENST~ ENST0000~        4868 TAGACC~ 0,200,302,5~      502 46a57~
+#> 14 chr2:179642~ ENST~ ENST0000~        4703 GTCTCC~ 200               400 77c18~
+#> 15 chr2:152226~ ENST~ ENST0000~        3878 AAAACT~ 0,76,3878,4~     4078 b8f7a~
+#> 16 chr2:152222~ ENST~ ENST0000~          76 AAAACT~ 0,76,3878,4~     4078 b8f7a~
+#> 17 chr2:152388~ ENST~ ENST0000~       23165 AAGAAG~ 0,200,1745,~     1945 f1f2c~
 ```
 
 ### 4 Annotate peptide sequence
@@ -203,23 +216,23 @@ toy_junc_df %>%
 
   # select subset of columns
   dplyr::select(junc_id, peptide_context, junc_in_orf, cds_description)
-#> # A tibble: 17 × 4
+#> # A tibble: 17 x 4
 #>    junc_id                    peptide_context        junc_in_orf cds_description
 #>    <chr>                      <chr>                  <lgl>       <chr>          
 #>  1 chr2:152389996-152392205:- NRHFKYATQLMNEIC        TRUE        mutated cds    
 #>  2 chr2:152389996-152390729:- HLLAKTAGDQISQIC        TRUE        mutated cds    
 #>  3 chr2:152389955-152389956:- MLTALYNSHMWSQVMSDGM    TRUE        mutated cds    
-#>  4 chr2:152388410-152392205:- NRHFKYATQLMNEIKYRKNYE… TRUE        mutated cds    
+#>  4 chr2:152388410-152392205:- NRHFKYATQLMNEIKYRKNYE~ TRUE        mutated cds    
 #>  5 chr2:152388410-152390729:- <NA>                   TRUE        wt cds         
-#>  6 chr2:179415981-179416357:- SDPSKFTLAVSPVAGTPDYID… TRUE        mutated cds    
+#>  6 chr2:179415981-179416357:- SDPSKFTLAVSPVAGTPDYID~ TRUE        mutated cds    
 #>  7 chr2:179415987-179415988:- SDPSKFTLAVSPVGK        TRUE        mutated cds    
-#>  8 chr2:179415000-179416357:- SDPSKFTLAVSPVVPPIVEFG… TRUE        mutated cds    
+#>  8 chr2:179415000-179416357:- SDPSKFTLAVSPVVPPIVEFG~ TRUE        mutated cds    
 #>  9 chr2:179445336-179446207:- SDVPDKHYPKDILSKYYQGDST TRUE        mutated cds    
-#> 10 chr2:179446225-179446226:- SDVPDKHYPKDILSKYYQGEY… TRUE        mutated cds    
-#> 11 chr2:179445336-179446633:- SDASKAAYARDPQFPPEGELD… TRUE        mutated cds    
+#> 10 chr2:179446225-179446226:- SDVPDKHYPKDILSKYYQGEY~ TRUE        mutated cds    
+#> 11 chr2:179445336-179446633:- SDASKAAYARDPQFPPEGELD~ TRUE        mutated cds    
 #> 12 chr2:179642044-179642187:- SDSGEWTVVAQNRLWNIR     TRUE        mutated cds    
 #> 13 chr2:179642146-179642147:- AGRSSISVILTVEGKMR      TRUE        mutated cds    
-#> 14 chr2:179642044-179642431:- VGRPMPETFWFHDAVEHQVKP… TRUE        mutated cds    
+#> 14 chr2:179642044-179642431:- VGRPMPETFWFHDAVEHQVKP~ TRUE        mutated cds    
 #> 15 chr2:152226533-152226534:+ <NA>                   NA          no wt cds      
 #> 16 chr2:152222731-152222732:+ <NA>                   NA          no wt cds      
 #> 17 chr2:152388410-152388411:- MLTALYNSHMWSQVMSDGM    TRUE        mutated cds
