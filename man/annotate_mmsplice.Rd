@@ -9,11 +9,13 @@ annotate_mmsplice(mmsplice_df, transcripts)
 \arguments{
 \item{mmsplice_df}{A data.frame like object from mmsplice output. This should at least
 have the following columns:
-- ID
-- exon_id
-- exons
-- transcript_id
-- delta_logit_psi}
+\itemize{
+\item ID
+\item exon_id
+\item exons
+\item transcript_id
+\item delta_logit_psi
+}}
 
 \item{transcripts}{a GRangesList with transcripts defined as GRanges of exons
 created by \code{GenomicFeatures::exonsBy(txdb, by = c("tx"), use.names = TRUE)}.
