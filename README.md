@@ -1,4 +1,3 @@
-
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 # splice2neo
@@ -6,32 +5,30 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/TRON-Bioinformatics/splice2neo/workflows/R-CMD-check/badge.svg)](https://github.com/TRON-Bioinformatics/splice2neo/actions)
-[![Codecov test
-coverage](https://codecov.io/gh/TRON-Bioinformatics/splice2neo/branch/master/graph/badge.svg)](https://codecov.io/gh/TRON-Bioinformatics/splice2neo?branch=master)
+[![Codecov test coverage](https://codecov.io/gh/TRON-Bioinformatics/splice2neo/branch/master/graph/badge.svg)](https://codecov.io/gh/TRON-Bioinformatics/splice2neo?branch=master)
 [![](https://img.shields.io/github/v/release/TRON-Bioinformatics/splice2neo)](https://github.com/TRON-Bioinformatics/splice2neo/releases)
 [![](https://img.shields.io/github/last-commit/TRON-Bioinformatics/splice2neo.svg)](https://github.com/TRON-Bioinformatics/splice2neo/commits/dev)
+
 <!-- badges: end -->
 
 - Documentation: <https://tron-bioinformatics.github.io/splice2neo/>
-- Publication: Lang et al. (2024) [Prediction of tumor-specific splicing
-  from somatic mutations as a source of neoantigen
-  candidates](https://doi.org/10.1093/bioadv/vbae080)
+- Publication: Lang et al. (2024)
+  [Prediction of tumor-specific splicing from somatic mutations as a source of neoantigen candidates](https://doi.org/10.1093/bioadv/vbae080)
 
 ## Overview
 
-This package provides functions for the analysis of splice junctions and
-their association with somatic mutations. It integrates the output of
-several tools that predict splicing effects from mutations or detect
-expressed splice junctions from RNA-seq data into a standardized splice
-junction format based on genomic coordinates. Users can filter detected
-splice junctions against canonical splice junctions and annotate them
-with affected transcript sequences, CDS, and resulting peptide
-sequences. Splice2neo supports splice events from alternative 3’/5’
-splice sites, exons skipping, intron retentions, exitrons, and mutually
-exclusive exons. Integrating splice2neo functions and detection rules
-based on splice effect scores and RNA-seq support facilitates the
-identification of mutation-associated splice junctions that are
-tumor-specific and can encode neoantigen candidates.
+This package provides functions for the analysis of splice junctions and their
+association with somatic mutations. It integrates the output of several tools
+that predict splicing effects from mutations or detect expressed splice
+junctions from RNA-seq data into a standardized splice junction format based on
+genomic coordinates. Users can filter detected splice junctions against
+canonical splice junctions and annotate them with affected transcript sequences,
+CDS, and resulting peptide sequences. Splice2neo supports splice events from
+alternative 3’/5’ splice sites, exons skipping, intron retentions, exitrons, and
+mutually exclusive exons. Integrating splice2neo functions and detection rules
+based on splice effect scores and RNA-seq support facilitates the identification
+of mutation-associated splice junctions that are tumor-specific and can encode
+neoantigen candidates.
 
 Currently, splice2neo supports the output data from the following tools:
 
@@ -54,16 +51,13 @@ For a more detailed description and a full example workflow see the
 
 ## Installation
 
-The R package splice2neo is not yet on
-[CRAN](https://CRAN.R-project.org) or
-[Bioconductor](https://www.bioconductor.org/). Therefore, you need to
-install splice2neo from
-[github](https://github.com/TRON-Bioinformatics/splice2neo). Since it
-uses non-standard dependencies, we recommend
-[`pak`](https://pak.r-lib.org/) to install this package and its
-dependencies:
+The R package splice2neo is not yet on [CRAN](https://CRAN.R-project.org) or
+[Bioconductor](https://www.bioconductor.org/). Therefore, you need to install
+splice2neo from [github](https://github.com/TRON-Bioinformatics/splice2neo).
+Since it uses non-standard dependencies, we recommend
+[`pak`](https://pak.r-lib.org/) to install this package and its dependencies:
 
-``` r
+```r
 if (!requireNamespace("pak", quietly = TRUE)) {
   install.packages("pak")
 }
@@ -71,21 +65,22 @@ if (!requireNamespace("pak", quietly = TRUE)) {
 pak::pak("TRON-Bioinformatics/splice2neo")
 ```
 
-During the install, `pak` will also tell you if you are missing system
-packages. However, to ensure a known-good software environment is used,
-we provide [Pixi](https://pixi.prefix.dev) infrastructure where all
-system packages and their versions needed to install `splice2neo` are
-recorded. Further, we provide [`renv`](https://rstudio.github.io/renv/)
-infrastructure to install exactly the same `R` packages as were used
-during development.
+During the install, `pak` will also tell you if you are missing system packages.
+However, to ensure a known-good software environment is used, we provide
+[Pixi](https://pixi.prefix.dev) infrastructure where all system packages and
+their versions needed to install `splice2neo` are recorded. Further, we provide
+[`renv`](https://rstudio.github.io/renv/) infrastructure to install exactly the
+same `R` packages as were used during development.
 
 ### Docker image
 
-Since release v0.6.13 we provide a [docker image for
-splice2neo](https://github.com/TRON-Bioinformatics/splice2neo/pkgs/container/splice2neo).
+Since release v0.6.13 we provide a
+[docker image for splice2neo](https://github.com/TRON-Bioinformatics/splice2neo/pkgs/container/splice2neo).
 Install it with:
 
-    docker pull ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
+```
+docker pull ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
+```
 
 whereby `X.Y.Z` is the latest release version.
 
@@ -93,7 +88,7 @@ whereby `X.Y.Z` is the latest release version.
 
 This is a basic example of how to use some functions.
 
-``` r
+```r
 library(splice2neo)
 
 # load human genome reference sequence
@@ -107,7 +102,7 @@ bsg <- BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19
 
 We start with some example splice junctions provided with the package.
 
-``` r
+```r
 junc_df <- dplyr::tibble(
   junc_id = toy_junc_id[c(1, 6, 10)]
 )
@@ -123,10 +118,10 @@ junc_df
 
 ### 2 Add transcripts
 
-Next, we find the transcripts which are in the same genomic region as
-the splice junction and that may be affected by the junction.
+Next, we find the transcripts which are in the same genomic region as the splice
+junction and that may be affected by the junction.
 
-``` r
+```r
 junc_df %>% 
   add_tx(toy_transcripts)
 #> # A tibble: 21 × 3
@@ -147,11 +142,11 @@ junc_df %>%
 
 ### 3 Modify transcripts with junctions
 
-We modify the canonical transcripts by introducing the splice junctions.
-Then we add the transcript sequence in a fixed-sized window around the
-junction positions, the context sequence.
+We modify the canonical transcripts by introducing the splice junctions. Then we
+add the transcript sequence in a fixed-sized window around the junction
+positions, the context sequence.
 
-``` r
+```r
 toy_junc_df 
 #> # A tibble: 17 × 2
 #>    junc_id                    tx_id          
@@ -201,13 +196,13 @@ toy_junc_df %>%
 
 ### 4 Annotate peptide sequence
 
-Here, we use the splice junctions to modify the coding sequences (CDS)
-of the reference transcripts. The resulting CDS sequences are translated
-into protein sequence and further annotated with the peptide around the
-junction, the relative position of the splice junction in the peptide,
-and the location of the junction in an open reading frame (ORF).
+Here, we use the splice junctions to modify the coding sequences (CDS) of the
+reference transcripts. The resulting CDS sequences are translated into protein
+sequence and further annotated with the peptide around the junction, the
+relative position of the splice junction in the peptide, and the location of the
+junction in an open reading frame (ORF).
 
-``` r
+```r
 
 toy_junc_df %>% 
   
@@ -240,10 +235,10 @@ toy_junc_df %>%
 
 ## Development
 
-For dev tasks, we use Pixi as well. Use the following command to get an
-R shell in the environment:
+For dev tasks, we use Pixi as well. Use the following command to get an R shell
+in the environment:
 
-``` sh
+```sh
 # radian shell.
 pixi run dev-interactive
 
@@ -251,37 +246,37 @@ pixi run dev-interactive
 pixi run -e dev R
 ```
 
-From there, follow the general R package [development
-guidelines](https://r-pkgs.org/).
+From there, follow the general R package
+[development guidelines](https://r-pkgs.org/).
 
 Run tests as follows:
 
-``` sh
+```sh
 pixi run test
 ```
 
 Update the docs like this:
 
-``` sh
+```sh
 pixi run document
 ```
 
 Re-install and lock R packages:
 
-``` sh
+```sh
 pixi run lock-r
 ```
 
-To do a full build to a tarball with a check, i.e., both `R CMD build`
-and `R CMD check`, do this:
+To do a full build to a tarball with a check, i.e., both `R CMD build` and
+`R CMD check`, do this:
 
-``` sh
+```sh
 pixi run build-check
 ```
 
-> Note: Due to how unwieldy the texlive-core package is, the building of
-> the manual, for which it is required, is skipped here. That will need
-> to happen during CI tasks.
+> Note: Due to how unwieldy the texlive-core package is, the building of the
+> manual, for which it is required, is skipped here. That will need to happen
+> during CI tasks.
 
 ## Issues
 
@@ -292,8 +287,7 @@ Please report issues here:
 
 Lang F, Sorn P, Suchan M, Henrich A, Albrecht C, Köhl N, Beicht A,
 Riesgo-Ferreiro P, Holtsträter C, Schrörs B, Weber D, Löwer M, Sahin U,
-Ibn-Salem J. **Prediction of tumor-specific splicing from somatic
-mutations as a source of neoantigen candidates**. *Bioinform Adv.* 2024
-May 29;4(1):vbae080. doi:
-[10.1093/bioadv/vbae080](https://doi.org/10.1093/bioadv/vbae080). PMID:
+Ibn-Salem J. **Prediction of tumor-specific splicing from somatic mutations as a
+source of neoantigen candidates**. *Bioinform Adv.* 2024 May 29;4(1):vbae080.
+doi: [10.1093/bioadv/vbae080](https://doi.org/10.1093/bioadv/vbae080). PMID:
 38863673; PMCID: PMC11165244.
