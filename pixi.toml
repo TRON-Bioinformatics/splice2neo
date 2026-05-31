@@ -69,6 +69,9 @@ build-check = { cmd = """\
                       R CMD build . \
                         && R CMD check --no-manual "splice2neo_$pkg_version.tar.gz"\
                       """, depends-on = ["install-devtools"], default-environment = "dev" }
+document = { cmd = 'R -q -e "devtools::document()"', description = "Update the R documentation Rd files from the roxygen comments.", depends-on = [
+  "install-devtools"
+], default-environment = "dev" }
 
 [environments]
 dev = { features = ["dev"] }
