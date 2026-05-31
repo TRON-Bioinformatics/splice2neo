@@ -63,6 +63,12 @@ update-readme = { cmd = """\
                         """, description = "Build the markdown version of the README from Rmd.", depends-on = [
   "install-devtools"
 ], default-environment = "dev" }
+build-check = { cmd = """\
+                      pkg_version=$(cat "./DESCRIPTION" | grep '^Version:' | cut -d' ' -f2)
+
+                      R CMD build . \
+                        && R CMD check --no-manual "splice2neo_$pkg_version.tar.gz"\
+                      """, depends-on = ["install-devtools"], default-environment = "dev" }
 
 [environments]
 dev = { features = ["dev"] }
