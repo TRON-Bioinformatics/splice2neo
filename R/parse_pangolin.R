@@ -1,4 +1,3 @@
-
 #' Parse VCF output file from pangolin as table
 #'
 #' requires the vcfR package.
@@ -14,14 +13,15 @@
 #'
 #' @import dplyr stringr tidyr
 #' @export
-parse_pangolin <- function(vcf_file){
-
+parse_pangolin <- function(vcf_file) {
   # Format: Pangolin=ENSG00000237298.10_8|33:0.0|-50:0.0|Wa
   # Format: gene|pos:largest_increase|pos:largest_decrease|,gene|pos:largest_increase|pos:largest_decrease|
   # if pangolin option -s was used, there can be multiple increase/decrease scores!
 
-  col_names <- c("gene_id",
-                 "pos_largest_increase","pos_largest_decrease")
+  col_names <- c(
+    "gene_id",
+    "pos_largest_increase", "pos_largest_decrease"
+  )
 
   vcf_data <- parse_vcf(vcf_file, info_fields = "Pangolin")
 
@@ -29,11 +29,9 @@ parse_pangolin <- function(vcf_file){
   pangolin_df <- vcf_data$info %>%
     mutate(
       annot_gene = Pangolin %>%
-
         # remove warning massage
         str_replace_all("Warnings:NoAnnotatedSitesToMaskForThisGene", "") %>%
         str_replace_all("Warnings:", "") %>%
-
         # extract all gene-wise annotations per variant
         str_split(",")
     ) %>%

@@ -1,4 +1,3 @@
-
 #' Select a subset of transcripts per junction that are more likely to be affected by a junction.
 #'
 #' All possible affected transcripts are required and can be annotated with `add_tx()`
@@ -20,8 +19,10 @@
 #'
 #' @examples
 #' junc_df <- tibble::tibble(
-#'   junc_id = c("chr2:152389996-152392205:-", "chr2:152389996-152390729:-",
-#'               "chr2:152389955-152389956:-")
+#'   junc_id = c(
+#'     "chr2:152389996-152392205:-", "chr2:152389996-152390729:-",
+#'     "chr2:152389955-152389956:-"
+#'   )
 #' )
 #'
 #' junc_df <- add_tx(junc_df, toy_transcripts)
@@ -30,8 +31,7 @@
 #' @import dplyr
 #' @seealso \code{\link{add_tx}}
 #' @export
-choose_tx <- function(df){
-
+choose_tx <- function(df) {
   stopifnot(is.data.frame(df))
   stopifnot("junc_id" %in% names(df))
   stopifnot("tx_id" %in% names(df))
@@ -61,18 +61,17 @@ choose_tx <- function(df){
   junc_ends_grl <- S4Vectors::split(junc_ends, 1:length(jx))
 
   df1 <- df %>%
-    tidyr::separate(junc_id, into = c("chr_junc","start-end","strand_junc" ), sep = ":", remove = FALSE) %>%
-    tidyr::separate(`start-end`, into = c("start_junc", "end_junc" ), sep = "-") %>%
+    tidyr::separate(junc_id, into = c("chr_junc", "start-end", "strand_junc"), sep = ":", remove = FALSE) %>%
+    tidyr::separate(`start-end`, into = c("start_junc", "end_junc"), sep = "-") %>%
     mutate(
       start_junc = as.numeric(start_junc),
       end_junc = as.numeric(end_junc)
     ) %>%
     mutate(
-      exon_starts_lst  = as.list(exon_starts),
+      exon_starts_lst = as.list(exon_starts),
       exon_ends_lst = as.list(exon_ends),
-      pos_left_lst  = junc_starts_grl %>% as.list() ,
+      pos_left_lst = junc_starts_grl %>% as.list(),
       pos_right_lst = junc_ends_grl %>% as.list()
-
     )
 
   # annotate the exon details for each junction - transcript combination
@@ -85,27 +84,27 @@ choose_tx <- function(df){
   df_fil <- df_annot_class %>%
     filter(!is.na(putative_event_type)) %>%
     dplyr::select(
-      - chr_junc,
-      - start_junc,
-      - end_junc,
-      - strand_junc,
-      - exon_starts_lst,
-      - exon_ends_lst,
-      - pos_left_lst,
-      - pos_right_lst,
-      - pos_left_on_exon_end,
-      - pos_right_on_exon_start,
-      - pos_left_on_exon_idx,
-      - pos_right_on_exon_idx,
-      - both_pos_on_exon_boundaries,
-      - both_pos_not_on_exon_boundaries,
-      - both_pos_on_same_exon,
-      - any_pos_on_intron,
-      - intron_retention,
-      - pos_left_on_exon,
-      - pos_right_on_exon,
-      - pos_left_on_exon_boundary,
-      - pos_right_on_exon_boundary
+      -chr_junc,
+      -start_junc,
+      -end_junc,
+      -strand_junc,
+      -exon_starts_lst,
+      -exon_ends_lst,
+      -pos_left_lst,
+      -pos_right_lst,
+      -pos_left_on_exon_end,
+      -pos_right_on_exon_start,
+      -pos_left_on_exon_idx,
+      -pos_right_on_exon_idx,
+      -both_pos_on_exon_boundaries,
+      -both_pos_not_on_exon_boundaries,
+      -both_pos_on_same_exon,
+      -any_pos_on_intron,
+      -intron_retention,
+      -pos_left_on_exon,
+      -pos_right_on_exon,
+      -pos_left_on_exon_boundary,
+      -pos_right_on_exon_boundary
     )
 
   return(df_fil)
@@ -122,23 +121,16 @@ choose_tx <- function(df){
 #'
 #' @import dplyr
 #' @keywords internal
-classify_junc_tx <- function(df){
-
+classify_junc_tx <- function(df) {
   df1 <- df %>%
     mutate(
-
       both_pos_on_exon_boundaries = !is.na(pos_left_on_exon_end) &
         !is.na(pos_right_on_exon_start),
-
       both_pos_not_on_exon_boundaries = is.na(pos_left_on_exon_end) &
         is.na(pos_right_on_exon_start),
-
       both_pos_on_same_exon = pos_left_on_exon_idx == pos_right_on_exon_idx,
-
       any_pos_on_intron = is.na(pos_left_on_exon_idx) | is.na(pos_right_on_exon_idx),
-
       intron_retention = abs(start_junc - end_junc) == 1,
-
       pos_left_on_exon = !is.na(pos_left_on_exon_idx),
       pos_right_on_exon = !is.na(pos_right_on_exon_idx),
       pos_left_on_exon_boundary = !is.na(pos_left_on_exon_end),
@@ -146,54 +138,53 @@ classify_junc_tx <- function(df){
     )
 
 
-
   df2 <- df1 %>%
     group_by(junc_id) %>%
     mutate(
       putative_event_type =
-             case_when(
+        case_when(
+          # check if both junction coordinates are known exon-intron boundaries and if they belong to adjacent exons in the transcript
+          both_pos_on_exon_boundaries & abs(pos_left_on_exon_end - pos_right_on_exon_start) == 1 ~ "ref junction",
 
-               # check if both junction coordinates are known exon-intron boundaries and if they belong to adjacent exons in the transcript
-               both_pos_on_exon_boundaries & abs(pos_left_on_exon_end - pos_right_on_exon_start) == 1 ~ "ref junction",
+          # exon-skipping (ES)
+          any(both_pos_on_exon_boundaries) & both_pos_on_exon_boundaries ~ "ES",
 
-               # exon-skipping (ES)
-               any(both_pos_on_exon_boundaries) & both_pos_on_exon_boundaries ~ "ES",
+          # there are cases for which ES in one transcript can be an exitron in another transcript
+          any(both_pos_on_exon_boundaries) & both_pos_on_same_exon ~ "exitron",
 
-               # there are cases for which ES in one transcript can be an exitron in another transcript
-               any(both_pos_on_exon_boundaries) & both_pos_on_same_exon ~ "exitron",
+          # Alternative splice site (ASS): There is a exon boundary match for any transcript, no exon skipping for this transcript,
+          # and both (the reight/second) junction positions overlaps an exon,
+          any(both_pos_on_exon_boundaries) & abs(pos_left_on_exon_idx - pos_right_on_exon_idx) == 1 ~ "ASS",
 
-               # Alternative splice site (ASS): There is a exon boundary match for any transcript, no exon skipping for this transcript,
-               # and both (the reight/second) junction positions overlaps an exon,
-               any(both_pos_on_exon_boundaries) & abs(pos_left_on_exon_idx - pos_right_on_exon_idx) == 1  ~ "ASS",
+          # other transcripts will be removed
+          any(both_pos_on_exon_boundaries) & !both_pos_on_exon_boundaries ~ "rm",
 
-               # other transcripts will be removed
-               any(both_pos_on_exon_boundaries) & !both_pos_on_exon_boundaries ~ "rm",
+          # do not use junctions with both coordinates in introns
+          !pos_left_on_exon & !pos_right_on_exon ~ "rm",
 
-               # do not use junctions with both coordinates in introns
-               !pos_left_on_exon & !pos_right_on_exon ~ "rm",
+          # do not use junctions with both coordinates in introns
+          !pos_left_on_exon & !pos_right_on_exon ~ "rm",
 
-               # exitrons
-               # check that this is not an "intron retention" (pos1:(pos1+1))
-               both_pos_not_on_exon_boundaries & both_pos_on_same_exon & intron_retention ~ "rm",
-               both_pos_not_on_exon_boundaries & both_pos_on_same_exon  ~ "exitron",
-               both_pos_not_on_exon_boundaries & any_pos_on_intron ~ "rm",
-               both_pos_not_on_exon_boundaries ~ "complex",
-               # IR on the right side
-               pos_left_on_exon_boundary & intron_retention ~ "IR",
-               # ASS on the right side
-               pos_left_on_exon_boundary ~ "ASS",
-               # IR on the left side
-               pos_right_on_exon_boundary & intron_retention ~ "IR",
-               # ASS on the left side
-               pos_right_on_exon_boundary ~ "ASS",
-               .default = "rm"
-
-             )) %>%
+          # exitrons
+          # check that this is not an "intron retention" (pos1:(pos1+1))
+          both_pos_not_on_exon_boundaries & both_pos_on_same_exon & intron_retention ~ "rm",
+          both_pos_not_on_exon_boundaries & both_pos_on_same_exon ~ "exitron",
+          both_pos_not_on_exon_boundaries & any_pos_on_intron ~ "rm",
+          both_pos_not_on_exon_boundaries ~ "complex",
+          # IR on the right side
+          pos_left_on_exon_boundary & intron_retention ~ "IR",
+          # ASS on the right side
+          pos_left_on_exon_boundary ~ "ASS",
+          # IR on the left side
+          pos_right_on_exon_boundary & intron_retention ~ "IR",
+          # ASS on the left side
+          pos_right_on_exon_boundary ~ "ASS",
+          .default = "rm"
+        )
+    ) %>%
     mutate(putative_event_type = ifelse(putative_event_type == "rm", NA, putative_event_type)) %>%
     ungroup()
-
 }
-
 
 
 #' Annotate splice junctions- transcripts combination and transcripts with exon details
@@ -216,8 +207,7 @@ classify_junc_tx <- function(df){
 #'
 #' @import dplyr
 #' @keywords internal
-annotate_exon_idx <- function(df){
-
+annotate_exon_idx <- function(df) {
   df %>%
     mutate(
       # junction start on exon end?
@@ -249,7 +239,6 @@ annotate_exon_idx <- function(df){
           ~ GenomicRanges::findOverlaps(.x, .y, select = "first")
         )
     )
-
 }
 
 #' Annotate for each junction the distance to the next canoncial donor and acceptor splice sites.
@@ -281,15 +270,15 @@ distance_to_splice_site <- function(df) {
         dplyr::case_when(
           putative_event_type == "IR" ~ 0,
           putative_event_type == "ref junction" ~ 0,
-          putative_event_type == "exitron" ~ calc_distance_exitron(pos_left_lst, tx_lst, pos_left_on_exon_idx, site="left"),
-          .default = calc_distance_regular(pos_left_lst, tx_lst, pos_left_on_exon_idx, pos_left_on_exon_end, site="left")
+          putative_event_type == "exitron" ~ calc_distance_exitron(pos_left_lst, tx_lst, pos_left_on_exon_idx, site = "left"),
+          .default = calc_distance_regular(pos_left_lst, tx_lst, pos_left_on_exon_idx, pos_left_on_exon_end, site = "left")
         ),
       right_distance =
         dplyr::case_when(
           putative_event_type == "IR" ~ 0,
           putative_event_type == "ref junction" ~ 0,
-          putative_event_type == "exitron" ~ calc_distance_exitron(pos_right_lst, tx_lst, pos_right_on_exon_idx, site="right"),
-          .default = calc_distance_regular(pos_right_lst, tx_lst, pos_right_on_exon_idx, pos_right_on_exon_start, site="right")
+          putative_event_type == "exitron" ~ calc_distance_exitron(pos_right_lst, tx_lst, pos_right_on_exon_idx, site = "right"),
+          .default = calc_distance_regular(pos_right_lst, tx_lst, pos_right_on_exon_idx, pos_right_on_exon_start, site = "right")
         )
     ) %>%
     mutate(
@@ -304,10 +293,9 @@ distance_to_splice_site <- function(df) {
           strand_junc == "-" ~ left_distance,
         ),
     ) %>%
-    dplyr::select(-left_distance, -right_distance) %>% dplyr::ungroup()
-
+    dplyr::select(-left_distance, -right_distance) %>%
+    dplyr::ungroup()
 }
-
 
 
 #' Calculate distance of splice site to next canonical splice site in the transcript.
@@ -324,8 +312,7 @@ distance_to_splice_site <- function(df) {
 #'
 #' @import dplyr
 #' @keywords internal
-calc_distance_regular <- function(pos, tx_lst, pos_exon_idx, pos_exon_boundary, site="left") {
-
+calc_distance_regular <- function(pos, tx_lst, pos_exon_idx, pos_exon_boundary, site = "left") {
   stopifnot(site %in% c("left", "right"))
   intron_ss <- is.na(pos_exon_boundary) & is.na(pos_exon_idx)
 
@@ -394,7 +381,7 @@ calc_distance_regular <- function(pos, tx_lst, pos_exon_idx, pos_exon_boundary, 
 #'
 #' @import dplyr
 #' @keywords internal
-calc_distance_exitron <- function(pos, tx_lst, pos_exon_idx, site="left") {
+calc_distance_exitron <- function(pos, tx_lst, pos_exon_idx, site = "left") {
   stopifnot(site %in% c("left", "right"))
 
   distance_ss <- rep(NA, length(pos_exon_idx))
@@ -405,18 +392,18 @@ calc_distance_exitron <- function(pos, tx_lst, pos_exon_idx, site="left") {
   distance_ss[!not_on_exon] <- if (site == "left") {
     # Distance between exon start and junction start (donor for +; acceptor for -)
     purrr::pmap_dbl(
-        list(
-          pos[!not_on_exon],
-          tx_lst[!not_on_exon],
-          pos_exon_idx[!not_on_exon]
-        ),
-        function(.x, .y, .z) {
-          abs(BiocGenerics::start(.x) - BiocGenerics::start(.y[.z]))
-        }
-      )
+      list(
+        pos[!not_on_exon],
+        tx_lst[!not_on_exon],
+        pos_exon_idx[!not_on_exon]
+      ),
+      function(.x, .y, .z) {
+        abs(BiocGenerics::start(.x) - BiocGenerics::start(.y[.z]))
+      }
+    )
   } else if (site == "right") {
     # Distance between exon end and junction end/start (donor for -; acceptor for +)
-     purrr::pmap_dbl(
+    purrr::pmap_dbl(
       list(
         pos[!not_on_exon],
         tx_lst[!not_on_exon],
@@ -430,5 +417,3 @@ calc_distance_exitron <- function(pos, tx_lst, pos_exon_idx, site="left") {
 
   return(distance_ss)
 }
-
-

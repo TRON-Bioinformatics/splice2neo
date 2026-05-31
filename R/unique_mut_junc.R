@@ -28,7 +28,6 @@ unique_mut_junc <- function(junc_data) {
     distinct(mut_id, junc_id, tx_id, .keep_all = TRUE)
 
   return(junc_data_res)
-
 }
 
 #' Filter junction datasets for unique `mut_id`,
@@ -66,5 +65,4 @@ unique_junc_mmsplice <- function(junc_data) {
     arrange(mut_id, junc_id, tx_id)
 
   return(junc_data_res)
-
 }

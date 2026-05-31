@@ -1,4 +1,3 @@
-
 #' Annotate splice junctions with all possible transcript IDs in the given genomic region.
 #'
 #' @param df A data.frame with splice junctions in rows and at least the columns:
@@ -15,16 +14,17 @@
 #'
 #' @examples
 #' junc_df <- tibble::tibble(
-#'   junc_id = c("chr2:152389996-152392205:-", "chr2:152389996-152390729:-",
-#'               "chr2:152389955-152389956:-")
+#'   junc_id = c(
+#'     "chr2:152389996-152392205:-", "chr2:152389996-152390729:-",
+#'     "chr2:152389955-152389956:-"
+#'   )
 #' )
 #'
 #' add_tx(junc_df, toy_transcripts)
 #'
 #' @import dplyr
 #' @export
-add_tx <- function(df, transcripts){
-
+add_tx <- function(df, transcripts) {
   stopifnot(is.data.frame(df))
   stopifnot("junc_id" %in% names(df))
 

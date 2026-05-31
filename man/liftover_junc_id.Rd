@@ -29,7 +29,7 @@ This can be used to liftOver junctions to personalized genome coordinates.
 }
 \examples{
 
-chain_file = system.file(package="liftOver", "extdata", "hg38ToHg19.over.chain")
+chain_file <- system.file(package = "liftOver", "extdata", "hg38ToHg19.over.chain")
 junc_df <- toy_junc_df
 liftover_junc_id(junc_df, chain_file)
 

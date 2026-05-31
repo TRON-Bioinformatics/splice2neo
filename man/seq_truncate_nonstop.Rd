@@ -27,6 +27,6 @@ seq_truncate_nonstop("1234*6789", 2) # "1234"
 seq_truncate_nonstop("1234*6789", 8) # "1234*6789"
 
 seq <- "QIP*LGSNSLLFPYQLMAGSTRP*SWALGC"
-seq_truncate_nonstop(seq, 14) #"QIP*LGSNSLLFPYQLMAGSTRP"
+seq_truncate_nonstop(seq, 14) # "QIP*LGSNSLLFPYQLMAGSTRP"
 
 }

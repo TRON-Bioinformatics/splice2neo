@@ -1,4 +1,3 @@
-
 #' Build canonical junctions from transcripts
 #'
 #' @param tx a \code{\link[GenomicRanges]{GRangesList}} of reference transcripts
@@ -20,16 +19,16 @@
 #' Therefore, we just need to check whether both bases are included in a single exon.
 #'
 #' @examples
-#' gtf_file <- system.file("extdata","GTF_files","Aedes_aegypti.partial.gtf",
-#'   package="splice2neo")
+#' gtf_file <- system.file("extdata", "GTF_files", "Aedes_aegypti.partial.gtf",
+#'   package = "splice2neo"
+#' )
 #'
 #' tx <- parse_gtf(gtf_file)
 #'
 #' canonical_junctions(tx[1:10])
 #'
 #' @export
-canonical_junctions <- function(tx){
-
+canonical_junctions <- function(tx) {
   # full ranges of all transcript as a single GRanges object
   tx_gr <- base::range(tx)
 
@@ -48,7 +47,6 @@ canonical_junctions <- function(tx){
   # build exon-exon junctions ==================================================
   junc_ee <- tx_df %>%
     dplyr::group_by(tx_name) %>%
-
     # get left and right junction coordinates as exon boundaries (depending on strand)
     dplyr::mutate(
       left = ifelse(strand == "+", exon_end, dplyr::lead(exon_end)),
@@ -64,17 +62,16 @@ canonical_junctions <- function(tx){
 
   # build intron-retention junctions ===========================================
   junc_ir <- tx_df %>%
-
     # get left and right junction coordinates as exon boundaries
     dplyr::mutate(
-
       start_junc_id = generate_junction_id(chr, exon_start - 1, exon_start, strand),
       end_junc_id = generate_junction_id(chr, exon_end, exon_end + 1, strand),
-
     ) %>%
     # combine into one column
-    tidyr::pivot_longer(cols = c("start_junc_id", "end_junc_id"),
-                 names_to = "left_right", values_to = "junc_id") %>%
+    tidyr::pivot_longer(
+      cols = c("start_junc_id", "end_junc_id"),
+      names_to = "left_right", values_to = "junc_id"
+    ) %>%
     # distribute junc_id values in to separate columns
     tidyr::separate(junc_id, into = c("chr", "start_end", "strand"), sep = ":", remove = FALSE) %>%
     tidyr::separate(start_end, into = c("start", "end"), sep = "-", remove = FALSE)
@@ -119,5 +116,4 @@ canonical_junctions <- function(tx){
 
   # return only a chracter vector with junctions
   return(unique(junc_df$junc_id))
-
 }

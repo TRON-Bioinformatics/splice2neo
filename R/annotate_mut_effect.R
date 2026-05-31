@@ -1,4 +1,3 @@
-
 #' Annotate splice variants effects with resulting junctions
 #'
 #' The mutation effects donor loss (DL), donor gain (DG), acceptor loss (AL),
@@ -39,22 +38,20 @@
 #'
 #' annotate_mut_effect(effect_df, toy_transcripts, toy_transcripts_gr)
 #'
-#'
 #' @export
 annotate_mut_effect <- function(effect_df,
                                 transcripts,
                                 transcripts_gr,
                                 gene_mapping = FALSE,
-                                consider_intron_retention = TRUE){
-
+                                consider_intron_retention = TRUE) {
   # choose rules based on intron retention consideration
-  if(consider_intron_retention){
-    effect_rule_table = effect_to_junction_rules
-  } else{
-    effect_rule_table = effect_to_junction_rules_wo_ir
+  if (consider_intron_retention) {
+    effect_rule_table <- effect_to_junction_rules
+  } else {
+    effect_rule_table <- effect_to_junction_rules_wo_ir
   }
 
-  effect_df <- effect_df  %>%
+  effect_df <- effect_df %>%
     mutate(
       effect_index = str_c("EIDX_", row_number())
     )
@@ -64,7 +61,8 @@ annotate_mut_effect <- function(effect_df,
       effect_df$chr,
       ":",
       as.character(effect_df$pos)
-    ))
+    )
+  )
   names(var_gr) <- effect_df$effect_index
 
   message("INFO: calculate coordinates of upstream and downstream exons...")
@@ -75,10 +73,8 @@ annotate_mut_effect <- function(effect_df,
   message("INFO: calculate junction coordinates from predicted effect...")
 
   junc_df <- effect_df %>%
-
     # add next exon coordinates of next exons
     left_join(next_junc_df, by = "effect_index") %>%
-
     # Filter out donor loss and acceptor loss which is not on exon-intron boundaries
     filter(
       effect != "DL" | at_end,
@@ -86,8 +82,7 @@ annotate_mut_effect <- function(effect_df,
     )
 
 
-  if(nrow(junc_df) != 0){
-
+  if (nrow(junc_df) != 0) {
     # add rules
     junc_df <- junc_df %>%
       mutate(
@@ -98,10 +93,8 @@ annotate_mut_effect <- function(effect_df,
         by = c("effect"),
         relationship = "many-to-many"
       ) %>%
-
       # apply rules
       rowwise() %>%
-
       # evaluate rule to get coordinates of junctions
       mutate(
         strand_offset = ifelse(tx_strand == "-", -1, 1),
@@ -110,27 +103,24 @@ annotate_mut_effect <- function(effect_df,
         left = ifelse(coord_1 <= coord_2, coord_1, coord_2),
         right = ifelse(coord_1 <= coord_2, coord_2, coord_1),
       ) %>%
-
       # remove predicted effects with missing values
       filter(!is.na(left) & !is.na(right) & !is.na(tx_strand) & !is.na(chr)) %>%
       # remove predicted effects outside of transcript range
       filter(!(is.na(downstream_start) & is.na(downstream_end))) %>%
       filter(!(is.na(upstream_start) & is.na(upstream_end))) %>%
-
       # add junction IDs
       mutate(
         junc_id = generate_junction_id(chr, left, right, tx_strand),
-        tx_junc_id  = str_c(tx_id, junc_id, sep = "_"),
+        tx_junc_id = str_c(tx_id, junc_id, sep = "_"),
       ) %>%
       ungroup()
 
 
-    if(gene_mapping){
-
-      if(!"gene_id" %in% names(junc_df)) {
+    if (gene_mapping) {
+      if (!"gene_id" %in% names(junc_df)) {
         stop("The column gene_id is required in effect_df if gene mapping should be applied")
       }
-      if(!"gene_id" %in% names(S4Vectors::mcols(transcripts_gr))) {
+      if (!"gene_id" %in% names(S4Vectors::mcols(transcripts_gr))) {
         stop("The column gene_id is required in transcripts_gr if gene mapping should be applied")
       }
 
@@ -153,34 +143,33 @@ annotate_mut_effect <- function(effect_df,
         dplyr::filter(gene_id == gene_id_mapped) %>%
         dplyr::select(-gene_id_mapped) %>%
         ungroup()
-
     }
 
     message("INFO: Evaluation of rules done.")
-  } else{
+  } else {
     message("WARNING: There are no mutations with predicted splice effect")
     junc_df <- effect_df %>%
       tibble::add_column(
-        "var_nr" = NA ,
-        "tx_chr"= NA,
+        "var_nr" = NA,
+        "tx_chr" = NA,
         "tx_id" = NA,
-        "tx_strand" =NA,
-        "upstream_start"= NA,
+        "tx_strand" = NA,
+        "upstream_start" = NA,
         "upstream_end" = NA,
-        "downstream_start"= NA,
-        "downstream_end"= NA,
-        "at_start"= NA,
-        "at_end"= NA,
-        "event_type"= NA,
-        "rule_left"= NA,
-        "rule_right"= NA,
-        "strand_offset"= NA,
-        "coord_1"= NA ,
-        "coord_2"= NA,
-        "left"= NA,
+        "downstream_start" = NA,
+        "downstream_end" = NA,
+        "at_start" = NA,
+        "at_end" = NA,
+        "event_type" = NA,
+        "rule_left" = NA,
+        "rule_right" = NA,
+        "strand_offset" = NA,
+        "coord_1" = NA,
+        "coord_2" = NA,
+        "left" = NA,
         "right" = NA,
-        "junc_id"= NA,
-        "tx_junc_id"= NA
+        "junc_id" = NA,
+        "tx_junc_id" = NA
       )
   }
 
@@ -203,16 +192,15 @@ annotate_mut_effect <- function(effect_df,
 #'  mut_id, var_nr, tx_chr, tx_id, exon_idx, tx_strand, upstream_start,
 #'  upstream_end, downstream_start, downstream_end, at_start, at_end.
 #'
-next_junctions <- function(var_gr, transcripts, transcripts_gr){
-
+next_junctions <- function(var_gr, transcripts, transcripts_gr) {
   # get mut_id
   var_names <- names(var_gr)
 
-  message("INFO: get overlapping transcripts..." )
+  message("INFO: get overlapping transcripts...")
   # get overlapping transcripts
   hits <- suppressWarnings(GenomicRanges::findOverlaps(var_gr, transcripts_gr))
 
-  message("INFO: Build df ..." )
+  message("INFO: Build df ...")
   var_to_transcript <- hits %>%
     as.data.frame() %>%
     as_tibble() %>%
@@ -221,66 +209,64 @@ next_junctions <- function(var_gr, transcripts, transcripts_gr){
       tx_nr = subjectHits
     )
 
-  message("INFO: build pairs..." )
+  message("INFO: build pairs...")
 
   var_to_transcript <- var_to_transcript %>%
     mutate(
-      var_gr = purrr::map(var_nr, ~var_gr[.x]),
+      var_gr = purrr::map(var_nr, ~ var_gr[.x]),
       tx_gr = transcripts[tx_nr] %>% as.list()
     )
 
-  message("INFO: find overlapping exons..." )
+  message("INFO: find overlapping exons...")
 
   var_to_transcript <- var_to_transcript %>%
     mutate(
-
       # var annot
       effect_index = var_names[var_nr],
 
       # tx annotation
       tx_chr = as.character(GenomeInfoDb::seqnames(transcripts_gr)[tx_nr]),
       tx_strand = as.character(BiocGenerics::strand(transcripts_gr)[tx_nr]),
-      tx_id = if(!is.null(names(transcripts_gr))){names(transcripts_gr)[tx_nr]} else{as.character(transcripts_gr$tx_name)[tx_nr]},
+      tx_id = if (!is.null(names(transcripts_gr))) {
+        names(transcripts_gr)[tx_nr]
+      } else {
+        as.character(transcripts_gr$tx_name)[tx_nr]
+      },
 
       # extract all exon start and end coordinates of transcripts as GRanges
       starts_gr = purrr::map(tx_gr, GenomicRanges::resize, width = 1, fix = "start"),
       ends_gr = purrr::map(tx_gr, GenomicRanges::resize, width = 1, fix = "end"),
 
       # get the closest upstream and downstream start and end positions
-      upstream_start_idx =purrr:: map2_int(var_gr, starts_gr, GenomicRanges::follow),
+      upstream_start_idx = purrr::map2_int(var_gr, starts_gr, GenomicRanges::follow),
       downstream_start_idx = purrr::map2_int(var_gr, starts_gr, GenomicRanges::precede),
       upstream_end_idx = purrr::map2_int(var_gr, ends_gr, GenomicRanges::follow),
       downstream_end_idx = purrr::map2_int(var_gr, ends_gr, GenomicRanges::precede),
-
-      upstream_start = purrr::map2_int(starts_gr, upstream_start_idx, ~ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
-      downstream_start = purrr::map2_int(starts_gr, downstream_start_idx, ~ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
-      upstream_end = purrr::map2_int(ends_gr, upstream_end_idx, ~ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
-      downstream_end = purrr::map2_int(ends_gr, downstream_end_idx, ~ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
+      upstream_start = purrr::map2_int(starts_gr, upstream_start_idx, ~ ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
+      downstream_start = purrr::map2_int(starts_gr, downstream_start_idx, ~ ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
+      upstream_end = purrr::map2_int(ends_gr, upstream_end_idx, ~ ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
+      downstream_end = purrr::map2_int(ends_gr, downstream_end_idx, ~ ifelse(!is.na(.y), BiocGenerics::start(.x[.y]), NA)),
 
       # calculate if effect position overlaps with exon start or exon end
       at_start = suppressWarnings(purrr::map2_lgl(var_gr, starts_gr, IRanges::overlapsAny)),
       at_end = suppressWarnings(purrr::map2_lgl(var_gr, ends_gr, IRanges::overlapsAny)),
-
     ) %>%
-
-    dplyr::select(effect_index, var_nr, tx_chr, tx_id, tx_strand, upstream_start,
-           upstream_end, downstream_start, downstream_end, at_start, at_end)
-
+    dplyr::select(
+      effect_index, var_nr, tx_chr, tx_id, tx_strand, upstream_start,
+      upstream_end, downstream_start, downstream_end, at_start, at_end
+    )
 }
 
 #' Rules on how a splicing affecting variant creates a junction
 #' @keywords internal
 effect_to_junction_rules <- tribble(
-  ~effect, ~event_type,             ~rule_left,        ~rule_right,
-  "DL",    "intron retention", "pos",             "pos + strand_offset",
-  "DL",    "exon skipping",    "upstream_end",    "downstream_start",
-
-  "DG",    "alternative 5prim", "pos",             "downstream_start",
-
-  "AL",    "intron retention",  "pos - strand_offset",         "pos",
-  "AL",    "exon skipping",     "upstream_end",    "downstream_start",
-
-  "AG",    "alternative 3prim",  "upstream_end",     "pos",
+  ~effect, ~event_type, ~rule_left, ~rule_right,
+  "DL", "intron retention", "pos", "pos + strand_offset",
+  "DL", "exon skipping", "upstream_end", "downstream_start",
+  "DG", "alternative 5prim", "pos", "downstream_start",
+  "AL", "intron retention", "pos - strand_offset", "pos",
+  "AL", "exon skipping", "upstream_end", "downstream_start",
+  "AG", "alternative 3prim", "upstream_end", "pos",
 )
 
 
@@ -288,10 +274,9 @@ effect_to_junction_rules <- tribble(
 #' retention
 #' @keywords internal
 effect_to_junction_rules_wo_ir <- tribble(
-  ~effect, ~event_type,             ~rule_left,        ~rule_right,
-  "DL",    "exon skipping",    "upstream_end",    "downstream_start",
-  "DG",    "alternative 5prim", "pos",             "downstream_start",
-  "AL",    "exon skipping",     "upstream_end",    "downstream_start",
-  "AG",    "alternative 3prim",  "upstream_end",     "pos",
+  ~effect, ~event_type, ~rule_left, ~rule_right,
+  "DL", "exon skipping", "upstream_end", "downstream_start",
+  "DG", "alternative 5prim", "pos", "downstream_start",
+  "AL", "exon skipping", "upstream_end", "downstream_start",
+  "AG", "alternative 3prim", "upstream_end", "pos",
 )
-

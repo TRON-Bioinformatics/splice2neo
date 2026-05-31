@@ -1,5 +1,4 @@
 test_that("exon_in_intron works in case there is a exon of another transcripts in intron", {
-
   toy_tx <- GenomicRanges::GRangesList(list(
     tx1 = GenomicRanges::GRanges(
       c("1", "1", "1"),
@@ -10,7 +9,7 @@ test_that("exon_in_intron works in case there is a exon of another transcripts i
       strand = c("+", "+", "+")
     ),
     tx1a = GenomicRanges::GRanges(
-      c("1" ),
+      c("1"),
       IRanges::IRanges(
         c(3),
         c(10),
@@ -36,12 +35,12 @@ test_that("exon_in_intron works in case there is a exon of another transcripts i
   ))
 
   df <- tibble(
-    junc_id = c("1:8-9:+", "1:14-15:+",  "1:8-9:-", "1:14-15:-"),
+    junc_id = c("1:8-9:+", "1:14-15:+", "1:8-9:-", "1:14-15:-"),
     tx_id = c("tx1", "tx1", "tx2", "tx2")
   )
 
   df1 <- df %>%
-    exon_in_intron( transcripts = toy_tx)
+    exon_in_intron(transcripts = toy_tx)
 
   expect_equal(unique(df1$exon_free), FALSE)
   expect_equal(nrow(df), nrow(df1))
@@ -49,7 +48,6 @@ test_that("exon_in_intron works in case there is a exon of another transcripts i
 
 
 test_that("exon_in_intron works in case there is NO exon of another transcripts in intron", {
-
   toy_tx <- GenomicRanges::GRangesList(list(
     tx1 = GenomicRanges::GRanges(
       c("1", "1", "1"),
@@ -60,7 +58,7 @@ test_that("exon_in_intron works in case there is NO exon of another transcripts 
       strand = c("+", "+", "+")
     ),
     tx1a = GenomicRanges::GRanges(
-      c("1" ),
+      c("1"),
       IRanges::IRanges(
         c(3),
         c(10),
@@ -86,7 +84,7 @@ test_that("exon_in_intron works in case there is NO exon of another transcripts 
   ))
 
   df <- tibble(
-    junc_id = c("1:23-24:+", "1:26-27:+",  "1:23-24:-", "1:26-27:-"),
+    junc_id = c("1:23-24:+", "1:26-27:+", "1:23-24:-", "1:26-27:-"),
     tx_id = c("tx1", "tx1", "tx2", "tx2")
   )
 
@@ -99,7 +97,6 @@ test_that("exon_in_intron works in case there is NO exon of another transcripts 
 
 
 test_that("exon_in_intron works for non IRs", {
-
   toy_tx <- GenomicRanges::GRangesList(list(
     tx1 = GenomicRanges::GRanges(
       c("1", "1", "1"),
@@ -110,7 +107,7 @@ test_that("exon_in_intron works for non IRs", {
       strand = c("+", "+", "+")
     ),
     tx1a = GenomicRanges::GRanges(
-      c("1" ),
+      c("1"),
       IRanges::IRanges(
         c(3),
         c(10),
@@ -141,14 +138,13 @@ test_that("exon_in_intron works for non IRs", {
   )
 
   df1 <- df %>%
-    exon_in_intron( transcripts = toy_tx)
+    exon_in_intron(transcripts = toy_tx)
 
   expect_true(is.na(unique(df1$exon_free[3:4])))
   expect_equal(nrow(df), nrow(df1))
 })
 
 test_that("exon_in_intron does not fail for junctions at the end of a transcript ", {
-
   toy_tx <- GenomicRanges::GRangesList(list(
     tx1 = GenomicRanges::GRanges(
       c("1", "1", "1"),
@@ -159,7 +155,7 @@ test_that("exon_in_intron does not fail for junctions at the end of a transcript
       strand = c("+", "+", "+")
     ),
     tx1a = GenomicRanges::GRanges(
-      c("1" ),
+      c("1"),
       IRanges::IRanges(
         c(3),
         c(10),
@@ -186,7 +182,7 @@ test_that("exon_in_intron does not fail for junctions at the end of a transcript
 
   df <- tibble(
     junc_id = c("1:35-36:+", "1:35-36:-"),
-    tx_id = c("tx1",  "tx2")
+    tx_id = c("tx1", "tx2")
   )
 
   df1 <- df %>%
@@ -195,4 +191,3 @@ test_that("exon_in_intron does not fail for junctions at the end of a transcript
   expect_true(is.na(unique(df1$exon_free)))
   expect_equal(nrow(df), nrow(df1))
 })
-

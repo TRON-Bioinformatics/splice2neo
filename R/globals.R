@@ -1,4 +1,3 @@
-
 # define global variables just to avoid notes in R CMD check
 # See https://community.rstudio.com/t/how-to-solve-no-visible-binding-for-global-variable-note/28887
 
@@ -103,7 +102,6 @@ utils::globalVariables(
     "upstream_end",
     "upstream_start",
     "var_nr",
-
     "additional_novel_AA",
     "anchor",
     "annot",

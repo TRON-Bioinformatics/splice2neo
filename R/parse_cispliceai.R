@@ -1,4 +1,3 @@
-
 #' Parse VCF output file from CI-SpliceAI with -t flag as table
 #'
 #' requires the vcfR package.
@@ -24,8 +23,7 @@ parse_cispliceai_thresh <- function(vcf_file) {
     dplyr::select(-`CI-SpliceAI`) %>%
     tidyr::unnest(fields) %>%
     dplyr::filter(!is.na(fields)) %>%
-
-  # parse multiple splice effects from fields column
+    # parse multiple splice effects from fields column
     mutate(
       fields_split = str_split(fields, "\\|"),
       ALLELE = purrr::map_chr(fields_split, ~ .x[1]),
@@ -33,8 +31,7 @@ parse_cispliceai_thresh <- function(vcf_file) {
       splice_sites = purrr::map(fields_split, tail, -2)
     ) %>%
     select(-fields, -fields_split) %>%
-
-  # extract and filter individual effects
+    # extract and filter individual effects
     tidyr::unnest(splice_sites) %>%
     dplyr::filter(splice_sites != "") %>%
     tidyr::separate(splice_sites, into = c("effect", "score", "pos_rel"), sep = ":") %>%

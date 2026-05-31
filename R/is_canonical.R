@@ -10,8 +10,7 @@
 #' overlaps (completely within) a canonical exon from `exons_gr`.
 #'
 #' @export
-is_canonical <- function(junc_id, ref_junc, exons_gr){
-
+is_canonical <- function(junc_id, ref_junc, exons_gr) {
   in_ref_junc <- junc_id %in% ref_junc
 
   # get junction range
@@ -21,6 +20,4 @@ is_canonical <- function(junc_id, ref_junc, exons_gr){
   is_adjacent <- BiocGenerics::width(junc_gr) == 2
 
   return(in_ref_junc | (in_exon & is_adjacent))
-
 }
-

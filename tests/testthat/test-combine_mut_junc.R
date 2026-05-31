@@ -1,5 +1,4 @@
 test_that("combine_mut_junc works", {
-
   # get spliceAI junctions
   spliceai_file <- system.file("extdata", "spliceai_output.vcf", package = "splice2neo")
 
@@ -28,22 +27,22 @@ test_that("combine_mut_junc works", {
   mmsplice_annot_df$effect <- "xx"
   mmsplice_annot_df$efficiency <- "xx"
 
-  junc_data_list = list(
+  junc_data_list <- list(
     "spliceai" = spliceai_annot_df,
     "pangolin" = pangolin_annot_df,
     "mmsplice" = mmsplice_annot_df
   )
 
-  n_unique <- bind_rows(junc_data_list) %>% select(mut_id, junc_id, tx_id) %>% n_distinct()
+  n_unique <- bind_rows(junc_data_list) %>%
+    select(mut_id, junc_id, tx_id) %>%
+    n_distinct()
 
   df_comb <- combine_mut_junc(junc_data_list)
 
   expect_true(nrow(df_comb) >= 1)
-
 })
 
 test_that("combine_mut_junc works if one of the input table is empty", {
-
   # get spliceAI junctions
   spliceai_file <- system.file("extdata", "spliceai_output.vcf", package = "splice2neo")
 
@@ -70,13 +69,13 @@ test_that("combine_mut_junc works if one of the input table is empty", {
   mmsplice_annot_df_empty <- mmsplice_annot_df %>%
     filter(row_number() < 1)
 
-  junc_data_list = list(
+  junc_data_list <- list(
     "spliceai" = spliceai_annot_df,
     "pangolin" = pangolin_annot_df,
     "mmsplice" = mmsplice_annot_df_empty
   )
 
-  junc_data_list_wo_mmsplice = list(
+  junc_data_list_wo_mmsplice <- list(
     "spliceai" = spliceai_annot_df,
     "pangolin" = pangolin_annot_df
   )
@@ -89,12 +88,10 @@ test_that("combine_mut_junc works if one of the input table is empty", {
 
   # column detected returned for all tools?
   expect_true(length(grep("detected", names(df_comb))) == length(junc_data_list))
-
 })
 
 
 test_that("combine_mut_junc provides expected number of rows", {
-
   # get spliceAI junctions
   spliceai_file <- system.file("extdata", "spliceai_output.vcf", package = "splice2neo")
   suppressMessages(
@@ -115,7 +112,7 @@ test_that("combine_mut_junc provides expected number of rows", {
   merged_df <- spliceai_annot_df %>%
     dplyr::full_join(pangolin_annot_df, by = c("mut_id", "tx_id", "junc_id"), relationship = "many-to-many")
 
-  junc_data_list_wo_mmsplice = list(
+  junc_data_list_wo_mmsplice <- list(
     "spliceai" = spliceai_annot_df,
     "pangolin" = pangolin_annot_df
   )
@@ -123,5 +120,4 @@ test_that("combine_mut_junc provides expected number of rows", {
   df_comb <- combine_mut_junc(junc_data_list_wo_mmsplice)
 
   expect_true(nrow(df_comb) == nrow(merged_df))
-
 })

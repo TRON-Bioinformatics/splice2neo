@@ -1,4 +1,3 @@
-
 #' Annotate splice junctions with resulting transcript sequence
 #'
 #' @param df A data.frame with splice junctions in rows and at least the columns:
@@ -46,8 +45,7 @@ add_context_seq <- function(df,
                             transcripts,
                             size = 400,
                             bsg = NULL,
-                            keep_ranges = FALSE){
-
+                            keep_ranges = FALSE) {
   stopifnot(is.data.frame(df))
   stopifnot("junc_id" %in% names(df))
   stopifnot("tx_id" %in% names(df))
@@ -63,7 +61,7 @@ add_context_seq <- function(df,
   # get GRanges as subset of transcripts
   tx_lst <- transcripts[df_sub$tx_id]
 
-  if(is.null(bsg)){
+  if (is.null(bsg)) {
     message("INFO: Use default genome sequence from BSgenome.Hsapiens.UCSC.hg19")
     bsg <- BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19
   }
@@ -79,7 +77,7 @@ add_context_seq <- function(df,
   tx_mod <- modify_tx(tx_lst, jx)
 
   # get junction position in altered transcript
-  junc_pos_tx = get_junc_pos(tx_mod, jx)
+  junc_pos_tx <- get_junc_pos(tx_mod, jx)
 
   # only relevant for intron retention events: get the other position of retained
   # intervall
@@ -91,11 +89,13 @@ add_context_seq <- function(df,
   # Get context-sequence around junction
   tx_len <- BiocGenerics::width(tx_seq)
   cts_start <- ifelse(intron_retention & junc_end_tx < junc_pos_tx,
-                      pmax(junc_end_tx - (size/2) + 1, 1),
-                      pmax(junc_pos_tx - (size/2) + 1, 1))
+    pmax(junc_end_tx - (size / 2) + 1, 1),
+    pmax(junc_pos_tx - (size / 2) + 1, 1)
+  )
   cts_end <- ifelse(intron_retention & junc_end_tx > junc_pos_tx,
-                    pmin((junc_end_tx - 1) + (size/2), tx_len) ,
-                    pmin(junc_pos_tx + (size/2), tx_len))
+    pmin((junc_end_tx - 1) + (size / 2), tx_len),
+    pmin(junc_pos_tx + (size / 2), tx_len)
+  )
 
 
   # if subset positions are NA, set the enrie sequence to NA to force NA
@@ -110,12 +110,14 @@ add_context_seq <- function(df,
 
   # calculate junction position relative to context sequence
   cts_junc_pos <- ifelse(intron_retention & junc_end_tx < junc_pos_tx,
-                         junc_end_tx - cts_start + 1,
-                         junc_pos_tx - cts_start + 1)
-  #cts_junc_pos <- junc_pos_tx - cts_start + 1
+    junc_end_tx - cts_start + 1,
+    junc_pos_tx - cts_start + 1
+  )
+  # cts_junc_pos <- junc_pos_tx - cts_start + 1
   cts_end_pos <- ifelse(intron_retention & junc_end_tx < junc_pos_tx,
-         junc_pos_tx - cts_start + 1,
-         junc_end_tx - cts_start)
+    junc_pos_tx - cts_start + 1,
+    junc_end_tx - cts_start
+  )
 
   # only relevant for IRs: get intervals for intron retentions: start_cts,start_IR,end_IR,end_cts
   cts_intervall <- do.call(paste, list(0, cts_junc_pos, cts_end_pos, nchar(cts_seq), sep = ","))
@@ -128,11 +130,11 @@ add_context_seq <- function(df,
       cts_seq = as.character(cts_seq),
       cts_junc_pos = ifelse(intron_retention, cts_intervall, cts_junc_pos),
       cts_size = stringr::str_length(cts_seq),
-      cts_id = purrr::map2_chr(cts_seq, cts_junc_pos, ~rlang::hash(c(.x, .y)))
+      cts_id = purrr::map2_chr(cts_seq, cts_junc_pos, ~ rlang::hash(c(.x, .y)))
     )
 
   # if keep_ranges argument is TRUE add list columns of GRanges as transcripts
-  if(keep_ranges){
+  if (keep_ranges) {
     df_sub <- df_sub %>%
       dplyr::mutate(
         tx_lst = as.list(tx_lst),
@@ -145,5 +147,4 @@ add_context_seq <- function(df,
     dplyr::left_join(df_sub, by = c("junc_id", "tx_id"))
 
   return(df)
-
 }

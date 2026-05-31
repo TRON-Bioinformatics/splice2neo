@@ -1,4 +1,3 @@
-
 #' Formats spliceAI output and filter for predicted effects
 #'
 #' Reformat the data for each annotated effect per row, filters effects
@@ -21,8 +20,7 @@
 #'
 #' @seealso \code{\link{parse_spliceai}}, \code{\link{annotate_mut_effect}}
 #' @export
-format_spliceai <- function(spliceai_variants, gene_table = NULL){
-
+format_spliceai <- function(spliceai_variants, gene_table = NULL) {
   # get all splicing affects for each variant in rows
   spliceai_variants %>%
     pivot_longer(
@@ -32,27 +30,24 @@ format_spliceai <- function(spliceai_variants, gene_table = NULL){
     ) %>%
     dplyr::rename(score = DS, pos_rel = DP) %>%
     mutate(effect = as.factor(effect)) %>%
-
     # filter effects without probability score given
     filter(!is.na(score) & score > 0) %>%
-
     # add unique IDs for mutation
     mutate(
       mut_id = str_c(CHROM, POS, REF, ALT, sep = "_"),
       chr = CHROM,
       pos = as.integer(POS) + pos_rel
     ) %>%
-
     # if gene_table, annotate gene_id
     # keep only relevant columns
     {
-      if (!is.null(gene_table))
+      if (!is.null(gene_table)) {
         left_join(., gene_table, by = c("SYMBOL" = "gene_name")) %>%
-        dplyr::select(mut_id, effect, score, chr, pos_rel, pos, gene_id)
-      else
-        dplyr::select(. , mut_id, effect, score, chr, pos_rel, pos)
+          dplyr::select(mut_id, effect, score, chr, pos_rel, pos, gene_id)
+      } else {
+        dplyr::select(., mut_id, effect, score, chr, pos_rel, pos)
+      }
     } %>%
-
     dplyr::distinct()
 }
 
@@ -75,24 +70,22 @@ format_spliceai <- function(spliceai_variants, gene_table = NULL){
 #'
 #' @seealso \code{\link{parse_spliceai_thresh}}, \code{\link{annotate_mut_effect}}
 #' @export
-format_spliceai_thresh <- function(spliceai_variants){
-
-  #format columns
+format_spliceai_thresh <- function(spliceai_variants) {
+  # format columns
   spliceai_variants <- spliceai_variants %>%
-    mutate(score = as.numeric(score),
-           pos_rel = as.integer(pos_rel), 
-           effect = as.factor(effect)) %>%
-
+    mutate(
+      score = as.numeric(score),
+      pos_rel = as.integer(pos_rel),
+      effect = as.factor(effect)
+    ) %>%
     # filter effects without probability score given
     filter(!is.na(score) & score > 0) %>%
-
     # add unique IDs for mutation
     mutate(
       mut_id = str_c(CHROM, POS, REF, ALT, sep = "_"),
       chr = CHROM,
       pos = as.integer(POS) + pos_rel
     ) %>%
-
     # keep only relevant columns
     dplyr::select(mut_id, effect, score, chr, pos_rel, pos) %>%
     dplyr::distinct()

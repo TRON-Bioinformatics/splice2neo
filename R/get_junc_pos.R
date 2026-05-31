@@ -1,4 +1,3 @@
-
 empty_range <- GenomicRanges::GRanges("Z", IRanges::IRanges(0, 0), "+")
 
 #' Get the position of input junction in the transcript sequences
@@ -10,18 +9,17 @@ empty_range <- GenomicRanges::GRanges("Z", IRanges::IRanges(0, 0), "+")
 #' @return an integer vector with junction positions
 #'
 #' @export
-get_junc_pos <- function(tx, jx){
-
+get_junc_pos <- function(tx, jx) {
   # assume same length of tx and jx
   stopifnot(length(tx) == length(jx))
 
   # convert to GRangesList
-  if(! class(tx) %in% c("GRangesList", "CompressedGRangesList")){
+  if (!class(tx) %in% c("GRangesList", "CompressedGRangesList")) {
     tx <- GenomicRanges::GRangesList(tx)
   }
 
   # get individual GRanges objects for start and end position of junction
-  j_start <- GenomicRanges::resize(jx, width = 1, fix="start")
+  j_start <- GenomicRanges::resize(jx, width = 1, fix = "start")
 
   # build common seqlevels
   common_seqlevels <- unique(c(
@@ -41,14 +39,17 @@ get_junc_pos <- function(tx, jx){
   # check which transcripts have zero length, i.e. consists only of empty ranges
   # these empty ranges get lost when converting to GRanges obejects and therefore
   # will be replaced by an zeor-size toy range object
-  empty_ranges <- range_tx %>% GenomicRanges::width() %>% as.integer() %>% is.na()
-  if (any(empty_ranges)){
-    range_tx[which(empty_ranges)] <-  GenomicRanges::GRangesList(
+  empty_ranges <- range_tx %>%
+    GenomicRanges::width() %>%
+    as.integer() %>%
+    is.na()
+  if (any(empty_ranges)) {
+    range_tx[which(empty_ranges)] <- GenomicRanges::GRangesList(
       GenomicRanges::GRanges("Z", IRanges::IRanges(0, 0), "+")
     )
   }
 
-  range_tx <-  unlist(range_tx)
+  range_tx <- unlist(range_tx)
 
   on_tx <- IRanges::poverlaps(j_start, range_tx) %>%
     as.logical()
@@ -58,7 +59,7 @@ get_junc_pos <- function(tx, jx){
   on_tx <- ifelse(j_start == empty_range, FALSE, on_tx)
 
 
-  jstart = purrr::map(seq_along(j_start), ~j_start[.x])
+  jstart <- purrr::map(seq_along(j_start), ~ j_start[.x])
 
   pos_tx <- rep(NA, length(tx))
 
@@ -91,8 +92,7 @@ get_junc_pos <- function(tx, jx){
 #' retention event
 #'
 #' @export
-get_intronretention_alt_pos <- function(tx_lst, tx_mod, jx, intron_retention){
-
+get_intronretention_alt_pos <- function(tx_lst, tx_mod, jx, intron_retention) {
   # assume same length of tx_lst, tx_mod and jx
   stopifnot(length(tx_lst) == length(jx))
   stopifnot(length(tx_mod) == length(jx))
@@ -102,12 +102,13 @@ get_intronretention_alt_pos <- function(tx_lst, tx_mod, jx, intron_retention){
   start_on_exon <- is_start_on_exon(tx_lst, jx_lst, intron_retention)
   ex_range <- get_unknown_exon_intron_retention(tx_lst, tx_mod, jx_lst, start_on_exon)
 
-  ex_start <- GenomicRanges::resize(ex_range, width = 1, fix="start")
-  ex_end <- GenomicRanges::resize(ex_range, width = 1, fix="end")
+  ex_start <- GenomicRanges::resize(ex_range, width = 1, fix = "start")
+  ex_end <- GenomicRanges::resize(ex_range, width = 1, fix = "end")
   # get position of other boundary of intron
-  junc_end_tx = case_when(
-    !start_on_exon ~ get_junc_pos(tx_mod, ex_end) ,
-    start_on_exon ~ get_junc_pos(tx_mod, ex_start))
+  junc_end_tx <- case_when(
+    !start_on_exon ~ get_junc_pos(tx_mod, ex_end),
+    start_on_exon ~ get_junc_pos(tx_mod, ex_start)
+  )
 
   return(junc_end_tx)
 }
@@ -127,8 +128,7 @@ get_intronretention_alt_pos <- function(tx_lst, tx_mod, jx, intron_retention){
 #' retention event
 #'
 #' @export
-get_intronretention_genomic_alt_pos <- function(tx_lst, tx_mod, jx, intron_retention,junc_strand){
-
+get_intronretention_genomic_alt_pos <- function(tx_lst, tx_mod, jx, intron_retention, junc_strand) {
   # assume same length of tx_lst, tx_mod and jx
   stopifnot(length(tx_lst) == length(jx))
   stopifnot(length(tx_mod) == length(jx))
@@ -141,22 +141,25 @@ get_intronretention_genomic_alt_pos <- function(tx_lst, tx_mod, jx, intron_reten
   ex_range <- get_unknown_exon_intron_retention(tx_lst, tx_mod, jx_lst, start_on_exon)
 
   # start pos of other exon
-  ex_start <- GenomicRanges::resize(ex_range, width = 1, fix="start")
+  ex_start <- GenomicRanges::resize(ex_range, width = 1, fix = "start")
   # end pos of other exon
-  ex_end <- GenomicRanges::resize(ex_range, width = 1, fix="end")
+  ex_end <- GenomicRanges::resize(ex_range, width = 1, fix = "end")
   # get genomic position of other boundary of intron
-  other_position = suppressWarnings(
+  other_position <- suppressWarnings(
     case_when(
-    ex_range == empty_range ~ as.numeric(NA),
-    !start_on_exon & junc_strand == "+" ~ GenomicRanges::start(ex_end) + 1 ,
-    start_on_exon  & junc_strand == "+" ~ GenomicRanges::start(ex_start) -1 ,
-    start_on_exon  & junc_strand == "-" ~ GenomicRanges::start(ex_start) +1,
-    !start_on_exon  & junc_strand == "-" ~ GenomicRanges::start(ex_end) -1)
+      ex_range == empty_range ~ as.numeric(NA),
+      !start_on_exon & junc_strand == "+" ~ GenomicRanges::start(ex_end) + 1,
+      start_on_exon & junc_strand == "+" ~ GenomicRanges::start(ex_start) - 1,
+      start_on_exon & junc_strand == "-" ~ GenomicRanges::start(ex_start) + 1,
+      !start_on_exon & junc_strand == "-" ~ GenomicRanges::start(ex_end) - 1
+    )
   )
 
-  res <- tibble(other_position = other_position,
-                start_on_exon = start_on_exon,
-                intron_retention = intron_retention)
+  res <- tibble(
+    other_position = other_position,
+    start_on_exon = start_on_exon,
+    intron_retention = intron_retention
+  )
 
   return(res)
 }
@@ -171,19 +174,19 @@ get_intronretention_genomic_alt_pos <- function(tx_lst, tx_mod, jx, intron_reten
 #'
 #' @return a logical vector indicating if start or and end of junc is on exon.
 #'
-is_start_on_exon <- function(tx_lst, jx_lst, intron_retention){
-
+is_start_on_exon <- function(tx_lst, jx_lst, intron_retention) {
   # test if start or and end of junc is on exon
   # get left and right exon indices
   jx_end <- suppressWarnings(mapply(function(j, l) {
-    GenomicRanges::findOverlaps(GenomicRanges::resize(j, width = 1, fix="end"), l, select="first")
-  } , j = jx_lst, l = as.list(tx_lst), SIMPLIFY = TRUE))
+    GenomicRanges::findOverlaps(GenomicRanges::resize(j, width = 1, fix = "end"), l, select = "first")
+  }, j = jx_lst, l = as.list(tx_lst), SIMPLIFY = TRUE))
   jx_start <- suppressWarnings(mapply(function(j, l) {
-    GenomicRanges::findOverlaps(GenomicRanges::resize(j, width = 1, fix="start"), l, select="first")
-  } , j = jx_lst, l = as.list(tx_lst), SIMPLIFY = TRUE))
+    GenomicRanges::findOverlaps(GenomicRanges::resize(j, width = 1, fix = "start"), l, select = "first")
+  }, j = jx_lst, l = as.list(tx_lst), SIMPLIFY = TRUE))
 
-  start_on_exon <- case_when(is.na(jx_end) & !is.na(jx_start) & intron_retention ~ TRUE,
-                             !is.na(jx_end) & is.na(jx_start) & intron_retention ~FALSE
+  start_on_exon <- case_when(
+    is.na(jx_end) & !is.na(jx_start) & intron_retention ~ TRUE,
+    !is.na(jx_end) & is.na(jx_start) & intron_retention ~ FALSE
   )
   return(start_on_exon)
 }
@@ -200,18 +203,28 @@ is_start_on_exon <- function(tx_lst, jx_lst, intron_retention){
 #'
 #' @return a GRange object with the exon range of the unknown exon
 #'
-get_unknown_exon_intron_retention <- function(tx_lst, tx_mod, jx_lst, start_on_exon){
+get_unknown_exon_intron_retention <- function(tx_lst, tx_mod, jx_lst, start_on_exon) {
   # get position of the next exon for intron retentions
   # this is only relevant for intron retentions
   # we need to identify the other boundary of the intron
 
   # get unknown exon
   ex_range <- mapply(function(j, l, s) {
-    if(is.na(s)){ empty_range } else{
-      if(s) {ind <- GenomicRanges::precede(j, l)} else if(!s){ind <- GenomicRanges::follow(j, l)}
-      if(!is.na(ind)){ l[ind] }else{ empty_range }
+    if (is.na(s)) {
+      empty_range
+    } else {
+      if (s) {
+        ind <- GenomicRanges::precede(j, l)
+      } else if (!s) {
+        ind <- GenomicRanges::follow(j, l)
+      }
+      if (!is.na(ind)) {
+        l[ind]
+      } else {
+        empty_range
+      }
     }
-  } , j = jx_lst, l = as.list(tx_lst), s = start_on_exon, SIMPLIFY = TRUE)
+  }, j = jx_lst, l = as.list(tx_lst), s = start_on_exon, SIMPLIFY = TRUE)
   ex_range <- suppressWarnings(unlist(as(ex_range, "GRangesList")))
 
   return(ex_range)

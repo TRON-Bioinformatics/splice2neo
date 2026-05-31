@@ -1,5 +1,4 @@
 test_that("is_canonical works on basic example", {
-
   ref_junc <- toy_junc_id[1:3]
 
   exon_gr <- unlist(toy_transcripts)
@@ -8,5 +7,3 @@ test_that("is_canonical works on basic example", {
 
   expect_true(all(can[1:3]))
 })
-
-

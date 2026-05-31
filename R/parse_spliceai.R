@@ -1,4 +1,3 @@
-
 #' Parse VCF output file from spliceAI as table
 #'
 #' requires the vcfR package.
@@ -15,12 +14,13 @@
 #' @seealso \code{\link{format_spliceai}}, \code{\link{annotate_mut_effect}}
 #' @import dplyr stringr tidyr
 #' @export
-parse_spliceai <- function(vcf_file){
-
+parse_spliceai <- function(vcf_file) {
   # Format: ALLELE|SYMBOL|DS_AG|DS_AL|DS_DG|DS_DL|DP_AG|DP_AL|DP_DG|DP_DL
 
-  col_names <- c("ALLELE","SYMBOL","DS_AG",
-                 "DS_AL","DS_DG","DS_DL","DP_AG","DP_AL","DP_DG","DP_DL")
+  col_names <- c(
+    "ALLELE", "SYMBOL", "DS_AG",
+    "DS_AL", "DS_DG", "DS_DL", "DP_AG", "DP_AL", "DP_DG", "DP_DL"
+  )
 
   vcf_data <- parse_vcf(vcf_file, info_fields = "SpliceAI")
 
@@ -33,7 +33,6 @@ parse_spliceai <- function(vcf_file){
     unnest(fields) %>%
     separate(fields, into = col_names, sep = "\\|") %>%
     mutate(
-
       # replace missing data with "." with NA
       across(starts_with("DS_"), \(x) na_if(x, ".")),
       across(starts_with("DP_"), \(x) na_if(x, ".")),
@@ -46,7 +45,6 @@ parse_spliceai <- function(vcf_file){
   vcf_data$fix %>%
     left_join(splice_df, by = "VariantKey")
 }
-
 
 
 #' Parse VCF output file from SpliceAI with -T flag as table
@@ -65,8 +63,7 @@ parse_spliceai <- function(vcf_file){
 #' @seealso \code{\link{parse_spliceai}}, \code{\link{format_spliceai_thresh}}, \code{\link{annotate_mut_effect}}
 #' @import dplyr stringr tidyr
 #' @export
-parse_spliceai_thresh <- function(vcf_file){
-
+parse_spliceai_thresh <- function(vcf_file) {
   # read in vcf file
   vcf_data <- parse_vcf(vcf_file, info_fields = "SpliceAI")
 
@@ -107,4 +104,3 @@ parse_spliceai_thresh <- function(vcf_file){
   vcf_data$fix %>%
     left_join(splice_df, by = "VariantKey")
 }
-

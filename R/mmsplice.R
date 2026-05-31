@@ -1,4 +1,3 @@
-
 #' Parse .csv file from MMsplice output as data.frame
 #'
 #' @param infile path to a .csv file, the output of MMsplice
@@ -11,8 +10,7 @@
 #' parse_mmsplice(in_file)
 #'
 #' @export
-parse_mmsplice <- function(infile){
-
+parse_mmsplice <- function(infile) {
   # infile <- "https://raw.githubusercontent.com/gagneurlab/MMSplice_MTSplice/master/tests/data/pred.csv"
 
   df <- readr::read_csv(infile, col_types = readr::cols(
@@ -29,7 +27,7 @@ parse_mmsplice <- function(infile){
   df <- df %>%
     mutate(
       mut_id = str_split(ID, ":|>", 4) %>%
-        purrr::map_chr(~str_c(.x[1], "_", .x[2], "_", .x[3], "_", .x[4]))
+        purrr::map_chr(~ str_c(.x[1], "_", .x[2], "_", .x[3], "_", .x[4]))
     )
 
   return(df)
@@ -79,13 +77,10 @@ parse_mmsplice <- function(infile){
 #'
 #'
 #' @export
-annotate_mmsplice <- function(mmsplice_df, transcripts){
-
+annotate_mmsplice <- function(mmsplice_df, transcripts) {
   mmsplice_annot <- mmsplice_df %>%
-
     # filter out a few transcripts that are not in the txdb object
     filter(transcript_id %in% names(transcripts)) %>%
-
     mutate(
       event_type = ifelse(delta_logit_psi <= 0, "exon skipping", "exon inclusion"),
 
@@ -106,15 +101,14 @@ annotate_mmsplice <- function(mmsplice_df, transcripts){
 
   mmsplice_junc_df <- mmsplice_annot %>%
     select(-skip_junc, -incl_junc) %>%
-    unnest(junc_id_lst)%>%
+    unnest(junc_id_lst) %>%
     dplyr::rename(
       junc_id = junc_id_lst,
       tx_id = transcript_id
-    )%>%
+    ) %>%
     filter(!is.na(junc_id))
 
   return(mmsplice_junc_df)
-
 }
 
 
@@ -131,21 +125,22 @@ annotate_mmsplice <- function(mmsplice_df, transcripts){
 #'
 #' @examples
 #'
-#'transcript_id <- c("ENST00000243347", "ENST00000460812")
-#'exon_id <- c("ENSE00000840477", "ENSE00003481758")
-#'exons <- c("chr2:152222570-152222731:+", "chr2:152226534-152226762:+")
-#'transcripts <- toy_transcripts
+#' transcript_id <- c("ENST00000243347", "ENST00000460812")
+#' exon_id <- c("ENSE00000840477", "ENSE00003481758")
+#' exons <- c("chr2:152222570-152222731:+", "chr2:152226534-152226762:+")
+#' transcripts <- toy_transcripts
 #'
-#'get_exon_skipping_junction(exon_id, exons, transcript_id, transcripts)
+#' get_exon_skipping_junction(exon_id, exons, transcript_id, transcripts)
 #'
 #' @export
-get_exon_skipping_junction <- function(exon_id, exons, transcript_id, transcripts){
-
+get_exon_skipping_junction <- function(exon_id, exons, transcript_id, transcripts) {
   # get subset of transcripts
   tx_sub <- transcripts[transcript_id]
 
   # get list of exon IDs
-  exon_lst <- tx_sub %>% BiocGenerics::lapply(function(x){x$exon_name})
+  exon_lst <- tx_sub %>% BiocGenerics::lapply(function(x) {
+    x$exon_name
+  })
 
   # get index of exon in transcript
   exon_idx <- purrr::map2_int(exon_id, exon_lst, match)
@@ -158,11 +153,13 @@ get_exon_skipping_junction <- function(exon_id, exons, transcript_id, transcript
   exon_starts <- S4Vectors::start(tx_sub) %>% as.list()
 
   # get strand of transcript to select proper left and right exon
-  exon_strand = BiocGenerics::strand(tx_sub) %>% sapply(unique) %>% as.character()
+  exon_strand <- BiocGenerics::strand(tx_sub) %>%
+    sapply(unique) %>%
+    as.character()
   strand_offset <- ifelse(exon_strand == "+", 1, -1)
 
   # get strand and chromosome for all exons
-  exon_chr = purrr::map2_chr(as.list(GenomeInfoDb::seqnames(tx_sub)), exon_idx, ~ifelse(is.na(.y), NA, as.character(.x[.y])))
+  exon_chr <- purrr::map2_chr(as.list(GenomeInfoDb::seqnames(tx_sub)), exon_idx, ~ ifelse(is.na(.y), NA, as.character(.x[.y])))
 
   # get left and right exon index
   exid_left_idx <- exon_idx - strand_offset
@@ -171,8 +168,8 @@ get_exon_skipping_junction <- function(exon_id, exons, transcript_id, transcript
   exid_right_idx <- ifelse(exid_right_idx >= 1 & exid_right_idx <= exon_n, exid_right_idx, NA)
 
   # get end of left exon and start of right exon
-  left_end <- purrr::map2_int(exon_ends, exid_left_idx, ~ifelse(!is.na(.y), .x[.y], NA))
-  right_start <- purrr::map2_int(exon_starts, exid_right_idx, ~ifelse(!is.na(.y), .x[.y], NA))
+  left_end <- purrr::map2_int(exon_ends, exid_left_idx, ~ ifelse(!is.na(.y), .x[.y], NA))
+  right_start <- purrr::map2_int(exon_starts, exid_right_idx, ~ ifelse(!is.na(.y), .x[.y], NA))
 
   # parse genomic location of exon of interest into format of "exons"
   exon_start_idx <- purrr::map2_int(exon_starts, exon_idx, ~ .x[.y])
@@ -182,8 +179,9 @@ get_exon_skipping_junction <- function(exon_id, exons, transcript_id, transcript
   # only return junc_id if exon_range is the same as provided in MMSplice output (exons)
   # NA juncs are removed in annotate_mmsplice
   junc_id <- ifelse(exon_range == exons,
-                    generate_junction_id(exon_chr, left_end, right_start, exon_strand),
-                    NA)
+    generate_junction_id(exon_chr, left_end, right_start, exon_strand),
+    NA
+  )
 
   return(as.list(junc_id))
 }
@@ -201,21 +199,22 @@ get_exon_skipping_junction <- function(exon_id, exons, transcript_id, transcript
 #'
 #' @examples
 #'
-#'transcript_id <- c("ENST00000243347", "ENST00000460812")
-#'exon_id <- c("ENSE00000840477", "ENSE00003481758")
-#'exons <- c("chr2:152222570-152222731:+", "chr2:152226534-152226762:+")
-#'transcripts <- toy_transcripts
+#' transcript_id <- c("ENST00000243347", "ENST00000460812")
+#' exon_id <- c("ENSE00000840477", "ENSE00003481758")
+#' exons <- c("chr2:152222570-152222731:+", "chr2:152226534-152226762:+")
+#' transcripts <- toy_transcripts
 #'
-#'get_exon_inclusion_junction(exon_id, exons, transcript_id, transcripts)
+#' get_exon_inclusion_junction(exon_id, exons, transcript_id, transcripts)
 #'
 #' @export
-get_exon_inclusion_junction <- function(exon_id, exons, transcript_id, transcripts){
-
+get_exon_inclusion_junction <- function(exon_id, exons, transcript_id, transcripts) {
   # get subset of transcripts
   tx_sub <- transcripts[transcript_id]
 
   # get lsit of exon IDs
-  exon_lst <- tx_sub %>% BiocGenerics::lapply(function(x){x$exon_name})
+  exon_lst <- tx_sub %>% BiocGenerics::lapply(function(x) {
+    x$exon_name
+  })
 
   # get index of exon in transcript
   exon_idx <- purrr::map2_int(exon_id, exon_lst, match)
@@ -224,7 +223,9 @@ get_exon_inclusion_junction <- function(exon_id, exons, transcript_id, transcrip
   exon_n <- purrr::map_int(exon_lst, length)
 
   # get strand of transcript to select proper left and right exon
-  exon_strand = BiocGenerics::strand(tx_sub) %>% sapply(unique) %>% as.character()
+  exon_strand <- BiocGenerics::strand(tx_sub) %>%
+    sapply(unique) %>%
+    as.character()
   strand_offset <- ifelse(exon_strand == "+", 1, -1)
 
   # get left and right exon index
@@ -238,14 +239,14 @@ get_exon_inclusion_junction <- function(exon_id, exons, transcript_id, transcrip
   exon_starts <- S4Vectors::start(tx_sub) %>% as.list()
 
   # get end of left exon and start of right exon
-  left_end <- purrr::map2_int(exon_ends, exid_left_idx, ~ifelse(!is.na(.y), .x[.y], NA))
-  exon_start <- purrr::map2_int(exon_starts, exon_idx, ~ifelse(!is.na(.y), .x[.y], NA))
+  left_end <- purrr::map2_int(exon_ends, exid_left_idx, ~ ifelse(!is.na(.y), .x[.y], NA))
+  exon_start <- purrr::map2_int(exon_starts, exon_idx, ~ ifelse(!is.na(.y), .x[.y], NA))
 
-  exon_end <- purrr::map2_int(exon_ends, exon_idx, ~ifelse(!is.na(.y), .x[.y], NA))
-  right_start <- purrr::map2_int(exon_starts, exid_right_idx, ~ifelse(!is.na(.y), .x[.y], NA))
+  exon_end <- purrr::map2_int(exon_ends, exon_idx, ~ ifelse(!is.na(.y), .x[.y], NA))
+  right_start <- purrr::map2_int(exon_starts, exid_right_idx, ~ ifelse(!is.na(.y), .x[.y], NA))
 
   # get strand and chromosome for all exons
-  exon_chr = purrr::map2_chr(as.list(GenomeInfoDb::seqnames(tx_sub)), exon_idx, ~ifelse(is.na(.y), NA, as.character(.x[.y])))
+  exon_chr <- purrr::map2_chr(as.list(GenomeInfoDb::seqnames(tx_sub)), exon_idx, ~ ifelse(is.na(.y), NA, as.character(.x[.y])))
 
   # parse genomic location of exon of interest into format of "exons"
   exon_start_idx <- purrr::map2_int(exon_starts, exon_idx, ~ .x[.y])
@@ -255,13 +256,14 @@ get_exon_inclusion_junction <- function(exon_id, exons, transcript_id, transcrip
   # only return junc_id if exon_range is the same as provided in MMSplice output (exons)
   # NA juncs are removed in annotate_mmsplice
   junc_left <- ifelse(exon_range == exons,
-                      generate_junction_id(exon_chr, left_end, exon_start, exon_strand),
-                      NA)
+    generate_junction_id(exon_chr, left_end, exon_start, exon_strand),
+    NA
+  )
   junc_right <- ifelse(exon_range == exons,
-                       generate_junction_id(exon_chr, exon_end, right_start, exon_strand),
-                       NA)
+    generate_junction_id(exon_chr, exon_end, right_start, exon_strand),
+    NA
+  )
 
   junc_id_lst <- purrr::map2(junc_left, junc_right, c)
   return(junc_id_lst)
 }
-

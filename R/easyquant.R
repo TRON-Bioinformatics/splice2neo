@@ -14,22 +14,23 @@
 #'
 #'
 #'
-#'@import dplyr
+#' @import dplyr
 #'
-#'@export
-transform_for_requant <- function(df){
-
+#' @export
+transform_for_requant <- function(df) {
   stopifnot("cts_id" %in% names(df))
   stopifnot("cts_seq" %in% names(df))
   stopifnot("cts_junc_pos" %in% names(df))
 
   dat <- df %>%
     dplyr::select(cts_id, cts_seq, cts_junc_pos) %>%
-    dplyr::rename(name = cts_id,
-                  sequence = cts_seq,
-                  position = cts_junc_pos)
+    dplyr::rename(
+      name = cts_id,
+      sequence = cts_seq,
+      position = cts_junc_pos
+    )
   dat <- dat %>%
-    distinct()%>%
+    distinct() %>%
     filter(!is.na(sequence))
   return(dat)
 }
@@ -43,12 +44,12 @@ transform_for_requant <- function(df){
 #'
 #'
 #'
-#'@import dplyr
+#' @import dplyr
 #'
-#'@export
-read_requant <- function(path_folder){
-  path.to.easyquant.file <- paste(path_folder, "quantification.tsv" ,sep = "/" )
-  if(!file.exists(path.to.easyquant.file)){
+#' @export
+read_requant <- function(path_folder) {
+  path.to.easyquant.file <- paste(path_folder, "quantification.tsv", sep = "/")
+  if (!file.exists(path.to.easyquant.file)) {
     stop("quantification.tsv file is missing")
   }
   dat_easyqant <- path.to.easyquant.file %>%
@@ -61,8 +62,8 @@ read_requant <- function(path_folder){
     group_by(name) %>%
     filter(n() == 3)
 
-  if(nrow(dat_ir) > 0){
-    dat_ir <-  dat_ir %>%
+  if (nrow(dat_ir) > 0) {
+    dat_ir <- dat_ir %>%
       mutate(interv = c(1, 2, 3)) %>%
       pivot_wider(
         names_from = interv,
@@ -78,7 +79,7 @@ read_requant <- function(path_folder){
       )
 
     dat_ir <- dat_ir %>%
-      dplyr::select(-overlap_interval_end_reads_3, -span_interval_end_pairs_3,) %>%
+      dplyr::select(-overlap_interval_end_reads_3, -span_interval_end_pairs_3, ) %>%
       dplyr::rename(
         junc_interval_start = overlap_interval_end_reads_1,
         junc_interval_end = overlap_interval_end_reads_2,
@@ -102,11 +103,13 @@ read_requant <- function(path_folder){
       )
   } else {
     dat_ir <- dat_ir %>%
-      mutate(junc_interval_end = NA,
-             span_interval_end = NA,
-             within_interval = NA,
-             coverage_median = NA,
-             interval = NA)
+      mutate(
+        junc_interval_end = NA,
+        span_interval_end = NA,
+        within_interval = NA,
+        coverage_median = NA,
+        interval = NA
+      )
   }
 
 
@@ -117,9 +120,9 @@ read_requant <- function(path_folder){
     group_by(name) %>%
     filter(n() == 2)
 
-  if(nrow(dat_no_ir) > 0){
-    dat_no_ir <- dat_no_ir%>%
-      mutate(interv = c(1, 2))%>%
+  if (nrow(dat_no_ir) > 0) {
+    dat_no_ir <- dat_no_ir %>%
+      mutate(interv = c(1, 2)) %>%
       pivot_wider(
         names_from = interv,
         values_from = c(
@@ -147,19 +150,21 @@ read_requant <- function(path_folder){
         interval_left = interval_1,
         interval_right = interval_2
       ) %>%
-      select(-overlap_interval_end_reads_2, -span_interval_end_pairs_2 )
+      select(-overlap_interval_end_reads_2, -span_interval_end_pairs_2)
   }
 
   dat_easyqant <- bind_rows(dat_ir, dat_no_ir) %>%
     ungroup() %>%
-    select(name,
-           junc_interval_start, junc_interval_end,
-           span_interval_start, span_interval_end,
-           within_interval, within_interval_left, within_interval_right,
-           coverage_perc, coverage_perc_left, coverage_perc_right,
-           coverage_mean, coverage_mean_left, coverage_mean_right,
-           coverage_median, coverage_median_left, coverage_median_right,
-           interval, interval_left, interval_right)
+    select(
+      name,
+      junc_interval_start, junc_interval_end,
+      span_interval_start, span_interval_end,
+      within_interval, within_interval_left, within_interval_right,
+      coverage_perc, coverage_perc_left, coverage_perc_right,
+      coverage_mean, coverage_mean_left, coverage_mean_right,
+      coverage_median, coverage_median_left, coverage_median_right,
+      interval, interval_left, interval_right
+    )
 
   return(dat_easyqant)
 }
@@ -198,11 +203,10 @@ read_requant <- function(path_folder){
 #' - `coverage_median_right`: Interval interval coverage defined as the median number of reads covering a position in the interval right to the intron retention or splice junction of interest.
 #'
 #'
-#'@import dplyr
+#' @import dplyr
 #'
-#'@export
+#' @export
 map_requant <- function(path_to_easyquant_folder, junc_tib) {
-
   stopifnot("cts_id" %in% names(junc_tib))
 
   dat_easyqant <- read_requant(path_to_easyquant_folder)
@@ -210,5 +214,3 @@ map_requant <- function(path_to_easyquant_folder, junc_tib) {
     left_join(dat_easyqant, by = c("cts_id" = "name"))
   return(dat_junc)
 }
-
-

@@ -11,14 +11,15 @@
 #' @import readr
 #' @export
 import_leafcutter_counts <- function(file.name) {
-  if(!file.exists(file.name)){
+  if (!file.exists(file.name)) {
     stop("perind.counts.gz file is missing")
   }
   myData <- read_delim(file.name,
-                       delim = " ",
-                       skip = 1,
-                       col_names = F,
-                       show_col_types = FALSE)
+    delim = " ",
+    skip = 1,
+    col_names = F,
+    show_col_types = FALSE
+  )
   col.nams <- c("intron_cluster", "counts")
   colnames(myData) <- col.nams
   return(myData)
@@ -51,7 +52,7 @@ transform_leafcutter_counts <- function(tib) {
       Gene = NA,
       class = NA,
       junc_id = generate_junction_id(chromosome, junction_start, junction_end, strand)
-    )  %>%
+    ) %>%
     dplyr::select(
       junction_start,
       junction_end,
@@ -64,10 +65,6 @@ transform_leafcutter_counts <- function(tib) {
 }
 
 
-
-
-
-
 #' Imports "*perind.counts.gz" from LeafCutter output and transforms the raw output
 #' into standardized junction output format. Results of one patient should be stored in the given path.
 #'
@@ -75,30 +72,29 @@ transform_leafcutter_counts <- function(tib) {
 #'
 #' @return A tibble in standardized junction format
 #' @examples
-#' path <-  system.file("extdata", "", package = "splice2neo")
+#' path <- system.file("extdata", "", package = "splice2neo")
 #' leafcutter_juncs <- leafcutter_transform(path)
 #' leafcutter_juncs
 #'
 #' @import readr
 #' @export
 leafcutter_transform <- function(path) {
-
   # use strand information from bam.junc file as information in the cluster column in counts table seems to be wrong in some cases
   message("Importing Leafcutter files...")
 
   file.counts <- list.files(path, pattern = "perind.counts.gz")
 
-  if(length(file.counts) == 0 ){stop("perind.counts.gz file is missing")}
+  if (length(file.counts) == 0) {
+    stop("perind.counts.gz file is missing")
+  }
 
   file.counts <- paste0(path, "/", file.counts)
   counts <- file.counts %>%
     import_leafcutter_counts() %>%
-    transform_leafcutter_counts()%>%
+    transform_leafcutter_counts() %>%
     distinct(junc_id, .keep_all = TRUE)
 
   message("Importing Leafcutter files completed")
 
   return(counts)
 }
-
-

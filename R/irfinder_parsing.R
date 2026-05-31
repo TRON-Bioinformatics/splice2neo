@@ -8,7 +8,7 @@
 #'
 #' @import readr
 import_irfinder_txt <- function(file.name) {
-  if(!file.exists(file.name)){
+  if (!file.exists(file.name)) {
     stop("IRFinder-IR-nondir.txt file is missing...")
   }
   intron.file <- read_tsv(
@@ -32,7 +32,7 @@ import_irfinder_txt <- function(file.name) {
 #'
 #'
 #' @import dplyr
-transform_irfinder_txt <- function(tib){
+transform_irfinder_txt <- function(tib) {
   tib <- tib %>%
     mutate(
       junc_id1 = generate_junction_id(Chr, Start, Start + 1, Strand),
@@ -41,10 +41,10 @@ transform_irfinder_txt <- function(tib){
       strand = Strand,
       Gene = stringr::str_split(Name, "/") %>% purrr::map_chr(., 2),
       overlapping_feature = stringr::str_split(Name, "/") %>% purrr::map_chr(., 3),
-      class = 'intron_retention',
+      class = "intron_retention",
       AS_event_ID = Name
     ) %>%
-    tidyr::separate_rows(junc_id, sep=";") %>%
+    tidyr::separate_rows(junc_id, sep = ";") %>%
     tidyr::separate(
       junc_id,
       into = c("chromosome", "junction_start_end", "strand"),
@@ -86,23 +86,22 @@ transform_irfinder_txt <- function(tib){
 #'
 #' @import dplyr
 #' @export
-filter_irfinder_txt <- function(tib, warnings=FALSE, ratio_cutoff=0.1){
+filter_irfinder_txt <- function(tib, warnings = FALSE, ratio_cutoff = 0.1) {
   stopifnot("Argument ratio_cutoff must be a value between 0 and 1!" = ratio_cutoff > 0 & ratio_cutoff <= 1)
   filtered_introns <- tib %>%
     dplyr::filter(IRratio >= ratio_cutoff)
 
-  if (isFALSE(warnings)){
-    message('Removing IR calls with warnings...')
+  if (isFALSE(warnings)) {
+    message("Removing IR calls with warnings...")
     filtered_introns <- filtered_introns %>%
-      dplyr::filter(Warnings == '-')
+      dplyr::filter(Warnings == "-")
   }
 
-  message('Removing IR calls with overlapping features...')
+  message("Removing IR calls with overlapping features...")
   filtered_introns <- filtered_introns %>%
-    dplyr::filter((stringr::str_split(Name, "/") %>% purrr::map_chr(., 3)) == 'clean')
+    dplyr::filter((stringr::str_split(Name, "/") %>% purrr::map_chr(., 3)) == "clean")
 
   return(filtered_introns)
-
 }
 
 #' Imports "IRFinder-IR-nondir.txt" from IRFinder short mode
@@ -121,13 +120,13 @@ filter_irfinder_txt <- function(tib, warnings=FALSE, ratio_cutoff=0.1){
 #'
 #' @import readr
 #' @export
-parse_irfinder_txt <- function(path, warnings=FALSE, irratio=0.1, cnn=FALSE) {
+parse_irfinder_txt <- function(path, warnings = FALSE, irratio = 0.1, cnn = FALSE) {
   if (isTRUE(cnn)) {
-    message('Importing CNN validated IR predictions...')
-    file.intron <- file.path(path, 'IRFinder-IR-nondir-val.txt')
+    message("Importing CNN validated IR predictions...")
+    file.intron <- file.path(path, "IRFinder-IR-nondir-val.txt")
   } else {
-    message('Importing standard non-directional IR predictions...')
-    file.intron <- file.path(path, 'IRFinder-IR-nondir.txt')
+    message("Importing standard non-directional IR predictions...")
+    file.intron <- file.path(path, "IRFinder-IR-nondir.txt")
   }
   dat.junc <- file.intron %>%
     import_irfinder_txt() %>%

@@ -10,25 +10,26 @@
 #'
 #' @examples
 #'
-#' path <-  system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
+#' path <- system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
 #' splice2neo:::import_star_sj(path)
 #'
 #' @import readr
 #' @keywords internal
 import_star_sj <- function(file.name) {
-  if(!file.exists(file.name)){
+  if (!file.exists(file.name)) {
     stop("STAR SJ.out.tab is missing")
   }
   star.cols <-
-    c('chromosome',
-      'intron_start',
-      'intron_end',
-      'strand_enc',
-      'motif_enc',
-      'annotation_enc',
-      'uniquely_mapping_reads',
-      'multi_mapping_reads',
-      'alignment_overhang'
+    c(
+      "chromosome",
+      "intron_start",
+      "intron_end",
+      "strand_enc",
+      "motif_enc",
+      "annotation_enc",
+      "uniquely_mapping_reads",
+      "multi_mapping_reads",
+      "alignment_overhang"
     )
   junc.file <- read_tsv(
     file.name,
@@ -53,34 +54,33 @@ import_star_sj <- function(file.name) {
 #' @return A tibble in standardized junction format
 #'
 #' @examples
-#' path <-  system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
+#' path <- system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
 #' star_raw <- splice2neo:::import_star_sj(path)
 #' splice2neo:::transform_star_sj(star_raw)
 #'
 #' @import dplyr
 #' @keywords internal
-transform_star_sj <- function(tib, keep_unstranded = FALSE){
-
+transform_star_sj <- function(tib, keep_unstranded = FALSE) {
   tib <- tib %>%
     mutate(
       junction_start = as.character(intron_start - 1),
       junction_end = as.character(intron_end + 1),
       strand = case_when(
-        strand_enc == "0"  ~ "+|-",
-        strand_enc == "1"  ~ "+",
-        strand_enc == "2"  ~ "-",
+        strand_enc == "0" ~ "+|-",
+        strand_enc == "1" ~ "+",
+        strand_enc == "2" ~ "-",
       ),
       Gene = NA,
       class = NA
     )
 
-    if(!keep_unstranded){
-      tib <- tib %>%
-        filter(strand != "+|-")
-    } else {
-      tib <- tib %>%
-        tidyr::separate_rows(strand, sep = '[|]')
-    }
+  if (!keep_unstranded) {
+    tib <- tib %>%
+      filter(strand != "+|-")
+  } else {
+    tib <- tib %>%
+      tidyr::separate_rows(strand, sep = "[|]")
+  }
 
   tib <- tib %>%
     mutate(
@@ -113,13 +113,12 @@ transform_star_sj <- function(tib, keep_unstranded = FALSE){
 #'
 #' @examples
 #'
-#' path <-  system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
+#' path <- system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
 #' parse_star_sj(path)
 #'
 #' @import readr
 #' @export
 parse_star_sj <- function(path, keep_unstranded = FALSE) {
-
   dat.junc <- path %>%
     import_star_sj() %>%
     transform_star_sj(keep_unstranded)

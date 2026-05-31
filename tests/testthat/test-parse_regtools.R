@@ -1,16 +1,13 @@
-
-
 test_that("regtools.transform works", {
   path <- system.file("extdata", "test_regtools_Aligned.out.sorted.bam.junc", package = "splice2neo")
   df <- regtools_transform(path)
   expect_true(ncol(df) == 8)
   expect_true(nrow(df) == 5)
   expect_true(all(!is.na(df$junc_id)))
-
 })
 
 test_that("regtools.transform works correctly", {
-  path <-  system.file("extdata", "test_regtools_Aligned.out.sorted.bam.junc", package = "splice2neo")
+  path <- system.file("extdata", "test_regtools_Aligned.out.sorted.bam.junc", package = "splice2neo")
   df <- regtools_transform(path)
   expected_junc_ids <-
     c(
@@ -34,7 +31,5 @@ test_that("regtools.transform works correctly", {
 
 
 test_that("import_regtools_junc fails and returns error message when file doesn't exists", {
-
   expect_error(import_regtools_junc("./test_regtools_Aligned.out.sorted.bam.junc"))
-
 })

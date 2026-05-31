@@ -1,4 +1,3 @@
-
 #' Formats CI-SpliceAI with -t flag output and filter for predicted effects
 #'
 #' Reformat the data for each annotated effect per row, filters effects
@@ -21,17 +20,16 @@
 #'
 #' @seealso \code{\link{parse_cispliceai_thresh}}, \code{\link{annotate_mut_effect}}
 #' @export
-format_cispliceai_thresh <- function(cispliceai_variants, transcripts_gr = NULL){
-
-  #format columns
+format_cispliceai_thresh <- function(cispliceai_variants, transcripts_gr = NULL) {
+  # format columns
   cispliceai_variants <- cispliceai_variants %>%
-    mutate(score = as.numeric(score),
-           pos_rel = as.integer(pos_rel),
-           effect = as.factor(effect)) %>%
-
+    mutate(
+      score = as.numeric(score),
+      pos_rel = as.integer(pos_rel),
+      effect = as.factor(effect)
+    ) %>%
     # filter effects without probability score given
     filter(!is.na(score) & score > 0) %>%
-
     # add unique IDs for mutation
     mutate(
       mut_id = str_c(CHROM, POS, REF, ALT, sep = "_"),
@@ -39,8 +37,7 @@ format_cispliceai_thresh <- function(cispliceai_variants, transcripts_gr = NULL)
       pos = as.integer(POS) + pos_rel
     )
 
-  if(!is.null(transcripts_gr)){
-
+  if (!is.null(transcripts_gr)) {
     stopifnot("gene_id" %in% names(S4Vectors::mcols(transcripts_gr)))
 
     # CI-SpliceAI does not return the version part of the gene id if gene table from CI-SPliceAi is used as annotation
@@ -52,12 +49,9 @@ format_cispliceai_thresh <- function(cispliceai_variants, transcripts_gr = NULL)
     formated_variants <- cispliceai_variants %>%
       dplyr::left_join(gene_table, by = c("SYMBOL" = "gene_id_short")) %>%
       dplyr::select(mut_id, effect, score, chr, pos_rel, pos, gene_id)
-
-  } else{
-
+  } else {
     formated_variants <- cispliceai_variants %>%
       dplyr::select(mut_id, effect, score, chr, pos_rel, pos)
-
   }
 
   formated_variants %>%

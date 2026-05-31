@@ -19,8 +19,7 @@
 #'
 #' @import dplyr
 #' @export
-combine_mut_junc <- function(junc_data_list){
-
+combine_mut_junc <- function(junc_data_list) {
   # check input types and format
   stopifnot(is.list(junc_data_list))
   stopifnot(!is.null(names(junc_data_list)))
@@ -31,49 +30,46 @@ combine_mut_junc <- function(junc_data_list){
 
   # get union of junctions from all inputs with detection variables
   junc_df <- junc_data_list %>%
-
     # select distinct junctions by the indicator columns
     purrr::map(dplyr::distinct, mut_id, tx_id, junc_id) %>%
-
     # make sure to add detected column for each spliceai tool
-    purrr::imap(~dplyr::mutate(.x, "{.y}_detected" := TRUE)) %>%
-
+    purrr::imap(~ dplyr::mutate(.x, "{.y}_detected" := TRUE)) %>%
     # join lists
     purrr::reduce(dplyr::full_join, by = c("mut_id", "tx_id", "junc_id")) %>%
-
     # set not detected to FALSE
     complete(
       nesting(mut_id, tx_id, junc_id),
-      fill = names(junc_data_list) %>% purrr::map( ~ FALSE) %>% set_names(paste0(names(junc_data_list), "_detected"))
+      fill = names(junc_data_list) %>% purrr::map(~FALSE) %>% set_names(paste0(names(junc_data_list), "_detected"))
     )
 
 
   # rename annotation columns
-  my_rename = function(x, prefix_name){
+  my_rename <- function(x, prefix_name) {
     stringr::str_c(prefix_name, "_", x)
   }
 
   # for each input data add the suffix of the tool/source name to all column names
   # except the indicator columns
-  junc_data_list_names = purrr::map2(junc_data_list, names(junc_data_list),
-                              ~rename_with(
-                                .data = .x,
-                                .fn = my_rename,
-                                .cols = -all_of(c("mut_id", "tx_id", "junc_id")),
-                                prefix_name = .y
-                              ))
+  junc_data_list_names <- purrr::map2(
+    junc_data_list, names(junc_data_list),
+    ~ rename_with(
+      .data = .x,
+      .fn = my_rename,
+      .cols = -all_of(c("mut_id", "tx_id", "junc_id")),
+      prefix_name = .y
+    )
+  )
 
   # add tool/source specific columns/annotations
   # by iteratively apply a left_join()
 
-  for (df in junc_data_list_names){
+  for (df in junc_data_list_names) {
     junc_df <- junc_df %>%
       left_join(df,
-                by = c("mut_id", "tx_id", "junc_id"),
-                relationship = "many-to-many")
+        by = c("mut_id", "tx_id", "junc_id"),
+        relationship = "many-to-many"
+      )
   }
 
   return(junc_df)
-
 }
-

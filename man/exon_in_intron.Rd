@@ -29,28 +29,29 @@ Annotate if there is an exon within an intron
 library(dplyr)
 
 toy_tx <- GenomicRanges::GRangesList(list(
-tx1 = GenomicRanges::GRanges(
- c("1", "1", "1"),
-IRanges::IRanges(
-   c(2, 15, 27),
- c(8, 23, 35),
-),
-strand = c("+", "+", "+")
-),
-tx1a = GenomicRanges::GRanges(
- c("1" ),
-IRanges::IRanges(
- c(3),
- c(10),
-),
-strand = c("+")
-)))
+  tx1 = GenomicRanges::GRanges(
+    c("1", "1", "1"),
+    IRanges::IRanges(
+      c(2, 15, 27),
+      c(8, 23, 35),
+    ),
+    strand = c("+", "+", "+")
+  ),
+  tx1a = GenomicRanges::GRanges(
+    c("1"),
+    IRanges::IRanges(
+      c(3),
+      c(10),
+    ),
+    strand = c("+")
+  )
+))
 
 df <- tibble(
- junc_id = c("1:8-9:+", "1:14-15:+"),
- tx_id = c("tx1", "tx1")
+  junc_id = c("1:8-9:+", "1:14-15:+"),
+  tx_id = c("tx1", "tx1")
 )
 df1 <- df \%>\%
- exon_in_intron(transcripts = toy_tx)
+  exon_in_intron(transcripts = toy_tx)
 
 }

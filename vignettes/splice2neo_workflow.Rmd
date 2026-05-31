@@ -57,14 +57,14 @@ A database of transcripts is required for transcript annotation with splice2neo.
 
 ```{r db}
 # use gtf file of choice and transform into transcript database
-gtf_file <- system.file("extdata/example/gencode.v34lift37.annotation.subset.gtf.gz", package="splice2neo")
+gtf_file <- system.file("extdata/example/gencode.v34lift37.annotation.subset.gtf.gz", package = "splice2neo")
 
 # parse GTF file as txdb object
 txdb <- txdbmaker::makeTxDbFromGFF(gtf_file)
 ```
 
 ```{r}
-# optionally save database for later re-use 
+# optionally save database for later re-use
 # saveDb(txdb, file = "/path/to/transripts/txdb.sqlite")
 ```
 
@@ -122,7 +122,7 @@ Splice2neo transforms splice events identified in RNA-seq into a standardized ju
 The output of the tool [LeafCutter](https://github.com/davidaknowles/leafcutter) [@li_annotation-free_2018] can be transformed using `leafcutter_transform()`: 
 
 ```{r}
-leafcutter_path <- system.file("extdata/example/leafcutter", package="splice2neo")
+leafcutter_path <- system.file("extdata/example/leafcutter", package = "splice2neo")
 
 leafcutter <-
   leafcutter_transform(path = leafcutter_path)
@@ -137,7 +137,7 @@ head(leafcutter)
 The output of the tool [SplAdder](https://github.com/ratschlab/spladder) [@kahles_spladder_2016] can be transformed using `spladder_transform()`: 
 
 ```{r}
-spladder_path <- system.file("extdata/example/spladder", package="splice2neo")
+spladder_path <- system.file("extdata/example/spladder", package = "splice2neo")
 
 spladder <-
   spladder_transform(path = spladder_path)
@@ -170,9 +170,9 @@ Here, we show how to annotate results from SpliceAI and MMSplice. The annotation
 Effect predictions by SpliceAI can be read with `parse_spliceai()`
 
 ```{r}
-spliceai_file <- system.file("extdata/example/spliceAI.vcf", package="splice2neo")
+spliceai_file <- system.file("extdata/example/spliceAI.vcf", package = "splice2neo")
 
-# parse SpliceAI results 
+# parse SpliceAI results
 spliceai <-
   parse_spliceai(spliceai_file)
 
@@ -183,11 +183,12 @@ Next, SpliceAi effects can be transformed into a standardized effect dataframe w
 
 ```{r}
 gene_table <-
-  readr::read_tsv(system.file("extdata/example/gene_table.tsv", package =
-                                "splice2neo"))
+  readr::read_tsv(system.file("extdata/example/gene_table.tsv",
+    package =
+      "splice2neo"
+  ))
 
 head(gene_table)
-
 ```
 
 
@@ -213,8 +214,8 @@ spliceai_annotated <-
   )
 
 
-spliceai_annotated %>% 
-  dplyr::select(mut_id, junc_id, gene_id, tx_id, effect, score) %>% 
+spliceai_annotated %>%
+  dplyr::select(mut_id, junc_id, gene_id, tx_id, effect, score) %>%
   head()
 ```
 
@@ -225,7 +226,6 @@ It can happen that multiple effects lead to the same altered transcripts (define
 spliceai_annotated_unique <- unique_mut_junc(spliceai_annotated)
 
 nrow(spliceai_annotated_unique) < nrow(spliceai_annotated)
-
 ```
 
 
@@ -235,9 +235,9 @@ nrow(spliceai_annotated_unique) < nrow(spliceai_annotated)
 We can read the effect predictions by MMSplice with `parse_mmsplice()`
 
 ```{r}
-mmsplice_file <- system.file("extdata/example/MMsplice.csv", package="splice2neo")
+mmsplice_file <- system.file("extdata/example/MMsplice.csv", package = "splice2neo")
 
-# parse MMSplice results 
+# parse MMSplice results
 mmsplice <-
   parse_mmsplice(mmsplice_file)
 
@@ -252,7 +252,6 @@ mmsplice_annotated <- mmsplice %>%
   annotate_mmsplice(transcripts = transcripts)
 
 head(mmsplice_annotated)
-
 ```
 
 
@@ -263,7 +262,6 @@ Junctions predicted from MMSplice results can contain duplicated altered transcr
 mmsplice_annotated_unique <- unique_junc_mmsplice(mmsplice_annotated)
 
 nrow(mmsplice_annotated_unique) < nrow(mmsplice_annotated)
-
 ```
 
 
@@ -273,15 +271,14 @@ Next, we combine splice junctions from SpliceAI and MMSplice into one dataframe 
 
 ```{r}
 mut_junctions <- combine_mut_junc(list(
-    "spliceai" = spliceai_annotated_unique, 
-    "mmsplice" = mmsplice_annotated_unique
-    ))
+  "spliceai" = spliceai_annotated_unique,
+  "mmsplice" = mmsplice_annotated_unique
+))
 
 
 mut_junctions %>%
-  dplyr::select(mut_id, junc_id, tx_id, spliceai_event_type, spliceai_score) %>% 
+  dplyr::select(mut_id, junc_id, tx_id, spliceai_event_type, spliceai_score) %>%
   head()
-
 ```
 
 
@@ -294,10 +291,9 @@ To exclude junctions expressed in healthy tissues, we here want to filter predic
 
 ```{r}
 # this is just an example file with a few canonical junctions --> incomplete
-canonical_juncs_file <- system.file("extdata/example/test_canonical.bed", package="splice2neo")
+canonical_juncs_file <- system.file("extdata/example/test_canonical.bed", package = "splice2neo")
 
 canonical_junctios <- bed_to_junc(bed_file = canonical_juncs_file, type = "exon-exon")
-
 ```
 
 Annotate mutation-retrieved splice junction whether they are canonical splice junctions. 
@@ -307,13 +303,12 @@ Annotate mutation-retrieved splice junction whether they are canonical splice ju
 mut_junctions <- mut_junctions %>%
   mutate(is_canonical = is_canonical(junc_id, ref_junc = canonical_junctios, exons_gr = transcripts))
 
-mut_junctions %>% 
+mut_junctions %>%
   count(is_canonical)
 
-# remove canonical junctions 
-noncan_mut_junctions <- mut_junctions %>% 
+# remove canonical junctions
+noncan_mut_junctions <- mut_junctions %>%
   filter(!is_canonical)
-
 ```
 
 #### Annotate support in RNA-seq derived splice junctions
@@ -323,7 +318,6 @@ Annotate whether mutation-retrieved splice junction were also detected by a RNA-
 ```{r}
 noncan_mut_junctions <- noncan_mut_junctions %>%
   mutate(is_in_rnaseq = is_in_rnaseq(junc_id, rna_juncs = rna_junctions$junc_id))
-
 ```
 
 #### Annotate transcript context sequence 
@@ -343,7 +337,6 @@ noncan_mut_junctions <- noncan_mut_junctions %>%
 noncan_mut_junctions %>%
   dplyr::select(mut_id, junc_id, tx_id, cts_id, cts_seq) %>%
   head()
-
 ```
 
 #### Annotate peptide context sequence 
@@ -353,19 +346,22 @@ Splice2neo can annotate the resulting peptide sequence for each altered transcri
 
 ```{r}
 noncan_mut_junctions <- noncan_mut_junctions %>%
-  add_peptide(flanking_size = 13,
-              bsg = BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19,
-              cds = cds)
+  add_peptide(
+    flanking_size = 13,
+    bsg = BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19,
+    cds = cds
+  )
 
 noncan_mut_junctions %>%
-  dplyr::select(mut_id,
-                junc_id,
-                tx_id,
-                junc_in_orf,
-                peptide_context,
-                frame_shift) %>%
+  dplyr::select(
+    mut_id,
+    junc_id,
+    tx_id,
+    junc_in_orf,
+    peptide_context,
+    frame_shift
+  ) %>%
   head()
-
 ```
 
 
@@ -378,7 +374,6 @@ Relevant intron retention events are particular challenging to predict. Splice2n
 noncan_mut_junctions <-
   noncan_mut_junctions %>%
   exon_in_intron(transcripts = transcripts)
-
 ```
 
 
@@ -393,20 +388,20 @@ easyquant_input <- noncan_mut_junctions %>%
   transform_for_requant()
 
 head(easyquant_input)
-
 ```
 
 After running EasyQuant (which is not shown here), we can import the EasyQuant results with the splice2neo function `map_requant()`. 
 
 ```{r}
-# path to easyquant folder 
-easyquant_path <- system.file("extdata/example/easyquant", package="splice2neo")
+# path to easyquant folder
+easyquant_path <- system.file("extdata/example/easyquant", package = "splice2neo")
 
-# merge easyquant results 
+# merge easyquant results
 requant_noncan_mut_junctions <-
-  map_requant(path_to_easyquant_folder = easyquant_path,
-              junc_tib = noncan_mut_junctions)
-
+  map_requant(
+    path_to_easyquant_folder = easyquant_path,
+    junc_tib = noncan_mut_junctions
+  )
 ```
 
 
@@ -417,9 +412,9 @@ In case of alternative splice sites or exon skipping events, want use the number
 
 ```{r}
 # re-quantification results
-requant_noncan_mut_junctions %>% 
-  filter(spliceai_event_type != "intron retention") %>% 
-  dplyr::select(mut_id, junc_id, tx_id, junc_interval_start, span_interval_start) %>% 
+requant_noncan_mut_junctions %>%
+  filter(spliceai_event_type != "intron retention") %>%
+  dplyr::select(mut_id, junc_id, tx_id, junc_interval_start, span_interval_start) %>%
   head()
 ```
 
@@ -448,9 +443,9 @@ requant_noncan_mut_junctions %>%
  
 
 ```{r}
-# alternative to only import EasyQuant results without merging 
+# alternative to only import EasyQuant results without merging
 
-requantification_results  <-
+requantification_results <-
   read_requant(path_folder = easyquant_path)
 
 head(requantification_results)
@@ -467,30 +462,27 @@ In the analysis described above we identified mutation-retrieved splice junction
 potential_targets <- requant_noncan_mut_junctions %>%
   filter(spliceai_event_type != "intron retention")
 
-potential_targets %>% 
+potential_targets %>%
   select(junc_id, tx_id, spliceai_score, mmsplice_delta_logit_psi, is_in_rnaseq, junc_interval_start)
-
 ```
 
 
 
 ```{r}
-# apply detection rule 
-targets <- potential_targets %>% 
-  filter(spliceai_score >= 0.35 | mmsplice_delta_logit_psi < -0.35) %>% 
+# apply detection rule
+targets <- potential_targets %>%
+  filter(spliceai_score >= 0.35 | mmsplice_delta_logit_psi < -0.35) %>%
   filter(is_in_rnaseq | junc_interval_start >= 3)
-
 ```
 
 The data in `targets` can contain several altered transcripts per junctions which may lead to several neoantigen candidate sequences per target splice junction. 
 
 ```{r}
-# apply detection rule 
-targets %>% 
-  distinct(junc_id, peptide_context) %>% 
-  count(junc_id, name = "# neoantigen candidates") %>% 
+# apply detection rule
+targets %>%
+  distinct(junc_id, peptide_context) %>%
+  count(junc_id, name = "# neoantigen candidates") %>%
   arrange(-`# neoantigen candidates`)
-
 ```
 
 
@@ -509,7 +501,7 @@ junc_df <- dplyr::tibble(
 )
 
 
-junc_df <- junc_df %>% 
+junc_df <- junc_df %>%
   add_tx(toy_transcripts)
 
 junc_df
@@ -524,7 +516,7 @@ particular in regions with multiple isoforms with distinct splicing
 pattern.
 
 ```{r}
-selected_junc_df <- junc_df %>% 
+selected_junc_df <- junc_df %>%
   choose_tx()
 
 selected_junc_df

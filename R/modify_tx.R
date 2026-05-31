@@ -1,5 +1,3 @@
-
-
 #' Modify transcript by introducing splice junctions
 #'
 #' @param tx transcripts a named \code{\link[GenomicRanges]{GRangesList}} with
@@ -11,9 +9,9 @@
 #' @examples
 #' tx <- GenomicRanges::GRangesList(
 #'   list(GenomicRanges::GRanges(c(
-#'      "1:2-3:+",
-#'      "1:5-6:+",
-#'      "1:10-15:+"
+#'     "1:2-3:+",
+#'     "1:5-6:+",
+#'     "1:10-15:+"
 #'   )))
 #' )
 #'
@@ -22,8 +20,7 @@
 #' modify_tx(tx, jx)
 #'
 #' @export
-modify_tx <- function(tx, jx){
-
+modify_tx <- function(tx, jx) {
   ## assume same length of tx and jx
   stopifnot(length(tx) == length(jx))
 
@@ -41,7 +38,7 @@ modify_tx <- function(tx, jx){
   jx_lst <- jx_grl %>% as.list()
 
   # get full range of each transcript as GRanges object
-  tx_range <- unlist(range(tx), use.names=FALSE)
+  tx_range <- unlist(range(tx), use.names = FALSE)
 
   # get the introns of transcripts as GRangesList
   # this is suggested here:  https://github.com/Bioconductor/GenomicRanges/issues/17

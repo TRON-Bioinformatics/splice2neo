@@ -33,9 +33,9 @@ transcripts_gr <- GenomicFeatures::transcripts(txdb, columns = c("gene_id", "tx_
 cds <- GenomicFeatures::cdsBy(txdb, by = c("tx"), use.name = TRUE)
 
 
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Restict toy data to hg19 chr2 152000000 - 180000000 and chr17:41100000-41280000
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 sub_gr <- GenomicRanges::GRanges(c(
   "chr2:152000000-180000000",
   "chr17:41100000-41280000"
@@ -50,13 +50,16 @@ toy_transcripts_gr <- transcripts_gr %>%
 toy_cds <- cds %>%
   IRanges::subsetByOverlaps(sub_gr)
 
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # convert transcript name ENST ids by removing the version number suffix -------
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 names(toy_transcripts) <- names(toy_transcripts) %>%
   str_extract("^ENST\\d{11}")
 toy_transcripts <- toy_transcripts %>%
-  S4Vectors::endoapply(function(x){x$exon_name = x$exon_name %>% str_extract("^ENSE\\d{11}"); x})
+  S4Vectors::endoapply(function(x) {
+    x$exon_name <- x$exon_name %>% str_extract("^ENSE\\d{11}")
+    x
+  })
 
 toy_transcripts_gr$tx_name <- toy_transcripts_gr$tx_name %>%
   str_extract("^ENST\\d{11}")
@@ -98,20 +101,22 @@ usethis::use_data(toy_cds, overwrite = TRUE)
 #                       "ENST00000342992", "ENST00000342992", "ENST00000342992", "ENST00000342992",
 #                       "ENST00000342992", "ENST00000342992", "ENST00000342992", "ENST00000342992")
 
-toy_junc_id <- c("chr2:152389996-152392205:-", "chr2:152389996-152390729:-",
-                 "chr2:152389955-152389956:-", "chr2:152388410-152392205:-", "chr2:152388410-152390729:-",
-                 "chr2:179415981-179416357:-", "chr2:179415987-179415988:-", "chr2:179415000-179416357:-",
-                 "chr2:179445336-179446207:-", "chr2:179446225-179446226:-", "chr2:179445336-179446633:-",
-                 "chr2:179642044-179642187:-", "chr2:179642146-179642147:-", "chr2:179642044-179642431:-",
-                 "chr2:152226533-152226534:+", "chr2:152222731-152222732:+", "chr2:152388410-152388411:-"
+toy_junc_id <- c(
+  "chr2:152389996-152392205:-", "chr2:152389996-152390729:-",
+  "chr2:152389955-152389956:-", "chr2:152388410-152392205:-", "chr2:152388410-152390729:-",
+  "chr2:179415981-179416357:-", "chr2:179415987-179415988:-", "chr2:179415000-179416357:-",
+  "chr2:179445336-179446207:-", "chr2:179446225-179446226:-", "chr2:179445336-179446633:-",
+  "chr2:179642044-179642187:-", "chr2:179642146-179642147:-", "chr2:179642044-179642431:-",
+  "chr2:152226533-152226534:+", "chr2:152222731-152222732:+", "chr2:152388410-152388411:-"
 )
 
 # Toy ENST IDs are unique ENST ID per junc ID that is affected by the junction
-toy_junc_id_enst <- c("ENST00000409198", "ENST00000409198", "ENST00000397345", "ENST00000409198",
-                      "ENST00000409198", "ENST00000342992", "ENST00000342992", "ENST00000342992",
-                      "ENST00000342992", "ENST00000342992", "ENST00000342992", "ENST00000342992",
-                      "ENST00000342992", "ENST00000342992", "ENST00000460812", "ENST00000460812", "ENST00000397345")
-
+toy_junc_id_enst <- c(
+  "ENST00000409198", "ENST00000409198", "ENST00000397345", "ENST00000409198",
+  "ENST00000409198", "ENST00000342992", "ENST00000342992", "ENST00000342992",
+  "ENST00000342992", "ENST00000342992", "ENST00000342992", "ENST00000342992",
+  "ENST00000342992", "ENST00000342992", "ENST00000460812", "ENST00000460812", "ENST00000397345"
+)
 
 
 toy_junc_df <- tibble(
@@ -122,5 +127,3 @@ toy_junc_df <- tibble(
 usethis::use_data(toy_junc_id, overwrite = TRUE)
 usethis::use_data(toy_junc_id_enst, overwrite = TRUE)
 usethis::use_data(toy_junc_df, overwrite = TRUE)
-
-

@@ -1,4 +1,3 @@
-
 #' Transform a bed file into junction format
 #'
 #' @param bed_file Path to the bed file
@@ -12,8 +11,7 @@
 #'
 #' @import dplyr
 #' @export
-bed_to_junc <- function(bed_file, type = "exon-exon"){
-
+bed_to_junc <- function(bed_file, type = "exon-exon") {
   stopifnot(is.character(bed_file))
   stopifnot(type %in% c("exon-exon", "intron"))
 
@@ -21,17 +19,15 @@ bed_to_junc <- function(bed_file, type = "exon-exon"){
   chr <- GenomeInfoDb::seqnames(gr)
   strand <- as.character(BiocGenerics::strand(gr))
 
-  if(type == "exon-exon"){
-
-    start <-BiocGenerics::start(gr)
+  if (type == "exon-exon") {
+    start <- BiocGenerics::start(gr)
     end <- BiocGenerics::end(gr)
-
-  } else if(type == "intron"){
-    start <-BiocGenerics::start(gr) - 1
+  } else if (type == "intron") {
+    start <- BiocGenerics::start(gr) - 1
     end <- BiocGenerics::end(gr) + 1
   }
 
-  junc_id <- generate_junction_id(chr,start, end, strand)
+  junc_id <- generate_junction_id(chr, start, end, strand)
 
   return(junc_id)
 }

@@ -1,5 +1,3 @@
-
-
 #' LiftOver junction IDs using the liftOver tool
 #'
 #' This can be used to liftOver junctions to personalized genome coordinates.
@@ -18,14 +16,12 @@
 #'
 #' @examples
 #'
-#' chain_file = system.file(package="liftOver", "extdata", "hg38ToHg19.over.chain")
+#' chain_file <- system.file(package = "liftOver", "extdata", "hg38ToHg19.over.chain")
 #' junc_df <- toy_junc_df
 #' liftover_junc_id(junc_df, chain_file)
 #'
-#'@export
-liftover_junc_id <- function(junc_df, chain_file){
-
-
+#' @export
+liftover_junc_id <- function(junc_df, chain_file) {
   # convert junc_id into GenomicRanges object
   gr <- junc_to_gr(junc_df$junc_id)
 
@@ -33,11 +29,10 @@ liftover_junc_id <- function(junc_df, chain_file){
   chain <- rtracklayer::import.chain(chain_file)
 
   # Lift over junc ranges to genomic position in the personalized genome
-  junc_id_lifted_grl  <- rtracklayer::liftOver(gr, chain)
+  junc_id_lifted_grl <- rtracklayer::liftOver(gr, chain)
 
   junc_df %>%
     dplyr::mutate(
-
       # add lifted junctions ranges as a list
       junc_id_lifted_lst = as.list(junc_id_lifted_grl),
 
@@ -56,22 +51,13 @@ liftover_junc_id <- function(junc_df, chain_file){
       # build unique lifted junctions by minimal start and maximal end
       # coordinate of potentially multiple lifted junction ranges
       junc_id_lifted = junc_id_lifted_lst %>%
-
         # take min start and max end across potentially multiple junctions
         purrr::map(base::range) %>%
-
         # convert to junc_id and replace empty entries with NA
         purrr::map(as.character) %>%
-        purrr::map_if(is_empty, ~ NA_character_) %>%
+        purrr::map_if(is_empty, ~NA_character_) %>%
         unlist()
-
     ) %>%
-
     # remove temporary column
     dplyr::select(-junc_id_lifted_lst)
-
 }
-
-
-
-

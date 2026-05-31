@@ -21,9 +21,9 @@ Modify transcript by introducing splice junctions
 \examples{
 tx <- GenomicRanges::GRangesList(
   list(GenomicRanges::GRanges(c(
-     "1:2-3:+",
-     "1:5-6:+",
-     "1:10-15:+"
+    "1:2-3:+",
+    "1:5-6:+",
+    "1:10-15:+"
   )))
 )
 

@@ -9,7 +9,7 @@
 #'
 #' @return A tibble with sorted columns as given above
 #'
-#'@import dplyr
+#' @import dplyr
 #'
 sort_columns <- function(tib) {
   column_order <-
@@ -20,7 +20,7 @@ sort_columns <- function(tib) {
       "chromosome",
       "Gene",
       "class",
-      #"junction_info",
+      # "junction_info",
       "junc_id",
       "number_supporting_reads"
     )
@@ -53,13 +53,13 @@ spladder_transform_ass <- function(tib, AS_class) {
       ),
       supporting_reads_junc1 = ifelse(
         strand == "+" & AS_class == "A3SS" | strand == "-" & AS_class == "A5SS",
-        get(grep('e2_conf', colnames(tib), value = T)),
-        get(grep('e1e3_conf', colnames(tib), value = T))
+        get(grep("e2_conf", colnames(tib), value = T)),
+        get(grep("e1e3_conf", colnames(tib), value = T))
       ),
       supporting_reads_junc2 = ifelse(
         strand == "+" & AS_class == "A3SS" | strand == "-" & AS_class == "A5SS",
-        get(grep('e1e3_conf', colnames(tib), value = T)),
-        get(grep('e2_conf', colnames(tib), value = T))
+        get(grep("e1e3_conf", colnames(tib), value = T)),
+        get(grep("e2_conf", colnames(tib), value = T))
       ),
       junc_id = paste(junc_id1, junc_id2, sep = ";"),
       number_supporting_reads = paste(supporting_reads_junc1, supporting_reads_junc2, sep = ";"),
@@ -71,7 +71,6 @@ spladder_transform_ass <- function(tib, AS_class) {
 }
 
 
-
 #' Transforms events resulting from exon skipping from SplAdder output
 #' format into standardized junction format
 #'
@@ -80,20 +79,22 @@ spladder_transform_ass <- function(tib, AS_class) {
 #' @return A tibble in standardized junction format
 #'
 #'
-#'@import dplyr
+#' @import dplyr
 spladder_transform_exon_skipping <- function(tib) {
   tib %>%
     mutate(
       junc_id1 = generate_junction_id(chrm, e1_end, e2_start, strand),
       junc_id2 = generate_junction_id(chrm, e2_end, e3_start, strand),
       junc_id3 = generate_junction_id(chrm, e1_end, e3_start, strand),
-      supporting_reads_junc1 = get(grep('e1e2_conf', colnames(tib), value = T)),
-      supporting_reads_junc2 = get(grep('e2e3_conf', colnames(tib), value = T)),
-      supporting_reads_junc3 = get(grep('e1e3_conf', colnames(tib), value = T)),
+      supporting_reads_junc1 = get(grep("e1e2_conf", colnames(tib), value = T)),
+      supporting_reads_junc2 = get(grep("e2e3_conf", colnames(tib), value = T)),
+      supporting_reads_junc3 = get(grep("e1e3_conf", colnames(tib), value = T)),
       junc_id = paste(junc_id1, junc_id2, junc_id3, sep = ";"),
       number_supporting_reads = paste(supporting_reads_junc1,
-                                     supporting_reads_junc2,
-                                     supporting_reads_junc3, sep = ";"),
+        supporting_reads_junc2,
+        supporting_reads_junc3,
+        sep = ";"
+      ),
       class = "cassette_exon"
     ) %>%
     separate_rows(junc_id, number_supporting_reads, sep = ";") %>%
@@ -110,13 +111,13 @@ spladder_transform_exon_skipping <- function(tib) {
 #' @return A tibble in standardized junction format
 #'
 #'
-#'@import dplyr
+#' @import dplyr
 spladder_transform_intron_retention <- function(tib) {
   tib %>%
     mutate(
       junc_id1 = generate_junction_id(chrm, e1_end, e2_start, strand),
       junc_id2 = generate_junction_id(chrm, e2_end, e3_start, strand),
-      number_supporting_reads = get(grep('e2_cov', colnames(tib), value = T)),
+      number_supporting_reads = get(grep("e2_cov", colnames(tib), value = T)),
       class = "intron_retention",
       junc_id = paste(junc_id1, junc_id2, sep = ";")
     ) %>%
@@ -134,7 +135,7 @@ spladder_transform_intron_retention <- function(tib) {
 #' @return A tibble in standardized junction format
 #'
 #'
-#'@import dplyr
+#' @import dplyr
 spladder_transform_mutex_exon <- function(tib) {
   tib %>%
     mutate(
@@ -142,15 +143,17 @@ spladder_transform_mutex_exon <- function(tib) {
       junc_id2 = generate_junction_id(chrm, e2_end, e4_start, strand),
       junc_id3 = generate_junction_id(chrm, e1_end, e3_start, strand),
       junc_id4 = generate_junction_id(chrm, e3_end, e4_start, strand),
-      supporting_reads_junc1 = get(grep('e1e2_conf', colnames(tib), value = T)),
-      supporting_reads_junc2 = get(grep('e2e4_conf', colnames(tib), value = T)),
-      supporting_reads_junc3 = get(grep('e1e3_conf', colnames(tib), value = T)),
-      supporting_reads_junc4 = get(grep('e3e4_conf', colnames(tib), value = T)),
-      junc_id = paste(junc_id1, junc_id2, junc_id3, junc_id4, sep=";"),
+      supporting_reads_junc1 = get(grep("e1e2_conf", colnames(tib), value = T)),
+      supporting_reads_junc2 = get(grep("e2e4_conf", colnames(tib), value = T)),
+      supporting_reads_junc3 = get(grep("e1e3_conf", colnames(tib), value = T)),
+      supporting_reads_junc4 = get(grep("e3e4_conf", colnames(tib), value = T)),
+      junc_id = paste(junc_id1, junc_id2, junc_id3, junc_id4, sep = ";"),
       number_supporting_reads = paste(supporting_reads_junc1,
-                                     supporting_reads_junc2,
-                                     supporting_reads_junc3,
-                                     supporting_reads_junc4, sep = ";"),
+        supporting_reads_junc2,
+        supporting_reads_junc3,
+        supporting_reads_junc4,
+        sep = ";"
+      ),
       class = "mutex_exon"
     ) %>%
     separate_rows(junc_id, number_supporting_reads, sep = ";") %>%
@@ -167,25 +170,24 @@ spladder_transform_mutex_exon <- function(tib) {
 #' @return A tibble in standardized junction format, combining all alternative
 #'   splicing classes that are were determined with SplAdder
 #'
-#'@import dplyr
+#' @import dplyr
 #' @export
 spladder_transform_format <- function(l) {
-
   l_new <- l
 
-  if("A5SS" %in% names(l)){
+  if ("A5SS" %in% names(l)) {
     l_new$A5SS <- spladder_transform_ass(l$A5SS, AS_class = "A5SS")
   }
-  if("A3SS" %in% names(l)){
+  if ("A3SS" %in% names(l)) {
     l_new$A3SS <- spladder_transform_ass(l$A3SS, AS_class = "A3SS")
   }
-  if("cassette_exon" %in% names(l)){
+  if ("cassette_exon" %in% names(l)) {
     l_new$cassette_exon <- spladder_transform_exon_skipping(l$cassette_exon)
   }
-  if("intron_retention" %in% names(l)){
+  if ("intron_retention" %in% names(l)) {
     l_new$intron_retention <- spladder_transform_intron_retention(l$intron_retention)
   }
-  if("mutex_exons" %in% names(l)){
+  if ("mutex_exons" %in% names(l)) {
     l_new$mutex_exons <- spladder_transform_mutex_exon(l$mutex_exons)
   }
 
@@ -204,11 +206,10 @@ spladder_transform_format <- function(l) {
       into = c("junction_start", "junction_end"),
       sep = "-",
       remove = F
-    )%>%
+    ) %>%
     dplyr::rename(., Gene = gene_name) %>%
-    sort_columns()%>%
+    sort_columns() %>%
     distinct(junc_id, .keep_all = TRUE)
-
 }
 
 
@@ -225,28 +226,28 @@ spladder_transform_format <- function(l) {
 #'
 #' @import readr
 #' @export
-import_spladder <- function(path){
-
+import_spladder <- function(path) {
   message("Importing Spladder files ...")
 
   files <- list.files(path, "confirmed.txt.gz")
-  if(length(files) == 0){
-    stop(paste("There are no SplAdder confirmed.txt.gz input files in ", path, sep=""))
+  if (length(files) == 0) {
+    stop(paste("There are no SplAdder confirmed.txt.gz input files in ", path, sep = ""))
   }
-  if(any(grepl("mult_exon_skip", files))){
+  if (any(grepl("mult_exon_skip", files))) {
     files <- files[-which(grepl("mult_exon_skip", files))]
   }
   as_types <- gsub("_C[0-3].confirmed.txt.gz", "", files)
   stringr::str_split(as_types, "_")
   n_items <- length(stringr::str_split(as_types, "_")[[1]])
-  typ1 <- sapply(stringr::str_split(as_types, "_"), "[[", n_items-1)
+  typ1 <- sapply(stringr::str_split(as_types, "_"), "[[", n_items - 1)
   typ2 <- sapply(stringr::str_split(as_types, "_"), "[[", n_items)
   as_types <- paste0(typ1, "_", typ2)
-  path_files <- paste(path, files ,sep = "/" )
+  path_files <- paste(path, files, sep = "/")
 
   files <- lapply(path_files, read_delim,
-                  delim = "\t",
-                  col_types = cols(.default = "c"))
+    delim = "\t",
+    col_types = cols(.default = "c")
+  )
 
   names_events <-
     c(
@@ -272,13 +273,13 @@ import_spladder <- function(path){
 #' @return A tibble in standardized junction format, combining all alternative
 #'   splicing classes that are covered by SplAdder
 #' @examples
-#' path <-  system.file("extdata", "", package = "splice2neo")
+#' path <- system.file("extdata", "", package = "splice2neo")
 #' spladder_juncs <- spladder_transform(path)
 #' spladder_juncs
 #'
 #' @import readr
 #' @export
-spladder_transform <- function(path){
+spladder_transform <- function(path) {
   dat <- import_spladder(path)
   juncs <- spladder_transform_format(dat)
   return(juncs)

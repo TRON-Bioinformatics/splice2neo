@@ -30,8 +30,9 @@ Therefore, we just need to check whether both bases are included in a single exo
 Build canonical junctions from transcripts
 }
 \examples{
-gtf_file <- system.file("extdata","GTF_files","Aedes_aegypti.partial.gtf",
-  package="splice2neo")
+gtf_file <- system.file("extdata", "GTF_files", "Aedes_aegypti.partial.gtf",
+  package = "splice2neo"
+)
 
 tx <- parse_gtf(gtf_file)
 

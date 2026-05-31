@@ -58,5 +58,4 @@ effect_df <- format_spliceai(df_raw)
 
 annotate_mut_effect(effect_df, toy_transcripts, toy_transcripts_gr)
 
-
 }

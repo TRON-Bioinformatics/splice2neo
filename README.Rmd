@@ -94,7 +94,6 @@ library(splice2neo)
 # load human genome reference sequence
 requireNamespace("BSgenome.Hsapiens.UCSC.hg19", quietly = TRUE)
 bsg <- BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19
-
 ```
 
 ### 1 Example data
@@ -114,10 +113,8 @@ junc_df
 Next, we find the transcripts which are in the same genomic region as the splice junction and that may be affected by the junction.
 
 ```{r}
-junc_df %>% 
+junc_df %>%
   add_tx(toy_transcripts)
-
-
 ```
 
 
@@ -129,12 +126,11 @@ positions, the context sequence.
 
 
 ```{r}
-toy_junc_df 
+toy_junc_df
 
 
-toy_junc_df %>% 
+toy_junc_df %>%
   add_context_seq(transcripts = toy_transcripts, size = 400, bsg = bsg)
-
 ```
 
 ### 4 Annotate peptide sequence
@@ -146,15 +142,11 @@ relative position of the splice junction in the peptide, and the location of the
 junction in an open reading frame (ORF).
 
 ```{r}
-
-toy_junc_df %>% 
-  
+toy_junc_df %>%
   # add peptide sequence
-  add_peptide(cds=toy_cds, flanking_size = 13, bsg = bsg) %>% 
-
+  add_peptide(cds = toy_cds, flanking_size = 13, bsg = bsg) %>%
   # select subset of columns
   dplyr::select(junc_id, peptide_context, junc_in_orf, cds_description)
-
 ```
 
 ## Development

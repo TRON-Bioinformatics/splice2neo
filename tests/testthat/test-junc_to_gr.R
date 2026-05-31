@@ -1,5 +1,4 @@
 test_that("junc_to_gr works on toy data", {
-
   gr1 <- junc_to_gr("chr5:10-50:+")
 
   junc_id <- c("chr5:10-50:+", "chr_special1:5-20:-")

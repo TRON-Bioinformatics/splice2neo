@@ -1,4 +1,3 @@
-
 #' Annotates splice junctions with resulting CDS and peptide sequence.
 #'
 #' @param df A data.frame with splice junctions in rows and at least the columns:
@@ -52,9 +51,7 @@
 #' add_peptide(toy_junc_df, toy_cds, bsg = bsg, flanking_size = 13)
 #'
 #' @export
-add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = FALSE){
-
-
+add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = FALSE) {
   stopifnot(is.data.frame(df))
   stopifnot("junc_id" %in% names(df))
   stopifnot("tx_id" %in% names(df))
@@ -74,7 +71,7 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
   # get GRanges as of cds
   cds_lst <- cds[df_sub$tx_id]
 
-  if(is.null(bsg)){
+  if (is.null(bsg)) {
     message("INFO: Use default genome sequence from BSgenome.Hsapiens.UCSC.hg19")
     bsg <- BSgenome.Hsapiens.UCSC.hg19::BSgenome.Hsapiens.UCSC.hg19
   }
@@ -83,24 +80,24 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
   jx <- junc_to_gr(df_sub$junc_id)
   # test if junction is an intron retention event
   # TODO: are non IR junctions possible that follow the rule chr:pos-pos+1:strand?
-  is_intron_retention  <- jx@ranges@width == 2
+  is_intron_retention <- jx@ranges@width == 2
 
   # modify transcripts by applying the splice junctions
   cds_mod <- modify_tx(cds_lst, jx)
 
   # get junction position in altered CDS
-  junc_pos_cds = get_junc_pos(cds_mod, jx)
-  junc_in_cds = !is.na(junc_pos_cds)
+  junc_pos_cds <- get_junc_pos(cds_mod, jx)
+  junc_in_cds <- !is.na(junc_pos_cds)
 
   # get junction position in wt CDS; is 0 if
-  junc_pos_cds_wt = get_junc_pos(cds_lst, jx)
+  junc_pos_cds_wt <- get_junc_pos(cds_lst, jx)
 
   # get CDS sequence
   cds_seq <- GenomicFeatures::extractTranscriptSeqs(bsg, cds_mod)
   cds_seq_wt <- GenomicFeatures::extractTranscriptSeqs(bsg, cds_lst)
 
   # frame shift in modified cds seq?
-  cds_length_difference  <-
+  cds_length_difference <-
     (BiocGenerics::width(cds_seq) - BiocGenerics::width(cds_seq_wt))
   frame_shift <- cds_length_difference %% 3 > 0
 
@@ -115,7 +112,7 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
   # extract context sequence from full peptide and cut before stop codon (*)
   df_positions <- df_sub %>%
     dplyr::mutate(
-      is_intron_retention = is_intron_retention ,
+      is_intron_retention = is_intron_retention,
       strand = str_sub(df_sub$junc_id, -1),
       protein = protein %>% as.character(),
       protein_wt = protein_wt %>% as.character(),
@@ -130,8 +127,8 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
       protein_len = BiocGenerics::width(protein) %>% as.numeric()
     )
 
-  df_positions <- df_positions  %>%
-    get_normalized_protein_junc_pos()%>%
+  df_positions <- df_positions %>%
+    get_normalized_protein_junc_pos() %>%
     annotate_junc_in_orf()
 
   # empty mutated proteins to NA --> junc outside of ORF
@@ -153,9 +150,8 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
     )
 
   # if keep_ranges argument is TRUE add list columns of GRanges as transcripts
-  if(keep_ranges){
+  if (keep_ranges) {
     df_annotated_peptide <- df_annotated_peptide %>%
-
       dplyr::mutate(
         cds_lst = as.list(cds_lst),
         cds_mod_lst = as.list(cds_mod),
@@ -164,7 +160,7 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
 
   df_annotated_peptide <- df_annotated_peptide %>%
     dplyr::select(
-      -is_intron_retention ,
+      -is_intron_retention,
       -strand,
       -junc_in_cds,
       -protein_len,
@@ -183,12 +179,11 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
     dplyr::mutate(
       cds_description = ifelse(is.na(protein_wt), "no wt cds", cds_description)
     ) %>%
-  # return protein seq only until first stop codon
+    # return protein seq only until first stop codon
     dplyr::mutate(protein = protein %>% str_extract("[^*]+"))
 
 
   return(df)
-
 }
 
 #' Truncate input sequence after input position before next stop codons (`*`).
@@ -207,11 +202,10 @@ add_peptide <- function(df, cds, flanking_size = 14, bsg = NULL, keep_ranges = F
 #' seq_truncate_nonstop("1234*6789", 8) # "1234*6789"
 #'
 #' seq <- "QIP*LGSNSLLFPYQLMAGSTRP*SWALGC"
-#' seq_truncate_nonstop(seq, 14) #"QIP*LGSNSLLFPYQLMAGSTRP"
+#' seq_truncate_nonstop(seq, 14) # "QIP*LGSNSLLFPYQLMAGSTRP"
 #'
 #' @export
-seq_truncate_nonstop <- function(seq, pos){
-
+seq_truncate_nonstop <- function(seq, pos) {
   prefix <- str_sub(seq, 1, pos)
   suffix <- str_sub(seq, start = pos + 1)
 
@@ -219,7 +213,6 @@ seq_truncate_nonstop <- function(seq, pos){
     str_extract("[^*]+")
 
   unname(str_c(prefix, suffix_before_stop))
-
 }
 
 
@@ -232,16 +225,14 @@ seq_truncate_nonstop <- function(seq, pos){
 #' occurs.
 #'
 #' @keywords internal
-is_first_reading_frame <- function(df){
-
+is_first_reading_frame <- function(df) {
   df_mod <- df %>%
-   dplyr::mutate(
-     is_first_reading_frame = case_when(
-       round((normalized_cds_junc_pos/3) %% 1, 2) == 0 ~ TRUE,
-       round((normalized_cds_junc_pos/3) %% 1, 2) != 0 ~ FALSE,
-     )
-   )
-
+    dplyr::mutate(
+      is_first_reading_frame = case_when(
+        round((normalized_cds_junc_pos / 3) %% 1, 2) == 0 ~ TRUE,
+        round((normalized_cds_junc_pos / 3) %% 1, 2) != 0 ~ FALSE,
+      )
+    )
 }
 
 
@@ -254,8 +245,7 @@ is_first_reading_frame <- function(df){
 #' @param df tibble
 #'
 #' @keywords internal
-annotate_junc_in_orf <- function(df){
-
+annotate_junc_in_orf <- function(df) {
   df_mod <- df %>%
     dplyr::mutate(
       protein_until_junction = stringr::str_sub(
@@ -282,13 +272,12 @@ annotate_junc_in_orf <- function(df){
 #' @param df tibble
 #'
 #' @keywords internal
-annotate_truncated_cds <- function(df){
-
+annotate_truncated_cds <- function(df) {
   df_mod <- df %>%
     # get protein seq until first stop codon
     dplyr::mutate(
       protein = ifelse(protein == "", NA, protein),
-      protein_until_stop_codon =  stringr::str_remove(protein, "\\*.*")
+      protein_until_stop_codon = stringr::str_remove(protein, "\\*.*")
     ) %>%
     dplyr::mutate(
       # protein_until_stop_codon cannot be "" or NA as search pattern otherwise warning --> assign "empty"
@@ -331,13 +320,11 @@ annotate_truncated_cds <- function(df){
 #' @param df tibble
 #'
 #' @keywords internal
-get_normalized_protein_junc_pos <- function(df){
-
+get_normalized_protein_junc_pos <- function(df) {
   df_mod <- df %>%
     # bring all junction positions to left side
     # left from normalised junc in cds/protein sequence is only wt
     dplyr::mutate(
-
       normalized_cds_junc_pos = case_when(
         # IR and junc start is not on cds
         # normalize to junc on left side
@@ -347,7 +334,7 @@ get_normalized_protein_junc_pos <- function(df){
         # Non-IR events (e.g. ASS events) and junc start coordinate is in intron
         # leading to nucleotidesin the cds seq
         # shift junc pos to left to have altered sequence on the right side
-        cds_length_difference > 0  & junc_pos_cds_wt == 0 ~
+        cds_length_difference > 0 & junc_pos_cds_wt == 0 ~
           junc_pos_cds - cds_length_difference,
 
         # all other cases (e.g. ES and exitrons) should have junc start coordinate
@@ -358,8 +345,8 @@ get_normalized_protein_junc_pos <- function(df){
       # First, calculate protein junc pos based on position of junction in cds
       # Depending on th reading frame and the resulting codon this
       # might have a high chance to be a WT AA
-      normalized_protein_junc_pos_pre =  ceiling(normalized_cds_junc_pos / 3)
-    )%>%
+      normalized_protein_junc_pos_pre = ceiling(normalized_cds_junc_pos / 3)
+    ) %>%
     is_first_reading_frame()
 
 
@@ -382,14 +369,11 @@ get_normalized_protein_junc_pos <- function(df){
   # that is directly affected by the junction if not first reading frame
   df_mod <- df_mod %>%
     dplyr::mutate(
-
       additional_novel_AA = case_when(
         !is_first_reading_frame & (exon_end_AA != exon_end_AA_WT) ~ 1,
         TRUE ~ 0
       ),
-
       normalized_protein_junc_pos = case_when(
-
         # first reading frame
         # use normalized_protein_junc_pos as calculated above
         is_first_reading_frame ~ normalized_protein_junc_pos_pre,
@@ -404,7 +388,6 @@ get_normalized_protein_junc_pos <- function(df){
         # do not include the novel AA in the position
         !is_first_reading_frame & additional_novel_AA == 1 ~
           floor(normalized_cds_junc_pos / 3),
-
       )
     )
 
@@ -423,8 +406,7 @@ get_normalized_protein_junc_pos <- function(df){
 #' @param flanking_size number amino acids left and right of the breakpoint or novel sequence part
 #'
 #' @keywords internal
-get_peptide_context <- function(df, flanking_size = 14){
-
+get_peptide_context <- function(df, flanking_size = 14) {
   # peptide start coordinate in full protein sequence
   # `flanking_size`AA upstream of junction
   df_mod <- df %>%
@@ -438,7 +420,6 @@ get_peptide_context <- function(df, flanking_size = 14){
   df_mod <- df_mod %>%
     dplyr::mutate(
       pep_end = case_when(
-
         # frameshift: until stop
         frame_shift ~ protein_len,
 
@@ -455,8 +436,8 @@ get_peptide_context <- function(df, flanking_size = 14){
         # (e.g. ASS, IRs)
         !frame_shift & cds_length_difference > 0 ~
           pmin(normalized_protein_junc_pos + additional_novel_AA + (cds_length_difference / 3) + flanking_size, protein_len)
-
-      ))
+      )
+    )
 
   # get raw sequence
   df_mod <- df_mod %>%
@@ -477,6 +458,3 @@ get_peptide_context <- function(df, flanking_size = 14){
 
   return(df_mod)
 }
-
-
-

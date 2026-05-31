@@ -1,5 +1,3 @@
-
-
 #' Convert a splice junction ID into a GRanges object
 #'
 #' @param junc_id A character vector with a junction IDs
@@ -13,8 +11,7 @@
 #' junc_to_gr(junc_id)
 #'
 #' @export
-junc_to_gr <- function(junc_id){
-
+junc_to_gr <- function(junc_id) {
   stopifnot(!is.na(junc_id))
 
   gr <- GenomicRanges::GRanges(junc_id)

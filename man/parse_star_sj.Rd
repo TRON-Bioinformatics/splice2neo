@@ -23,7 +23,7 @@ into standardized junction output format.
 }
 \examples{
 
-path <-  system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
+path <- system.file("extdata", "test_star_SJ.out.tab", package = "splice2neo")
 parse_star_sj(path)
 
 }
