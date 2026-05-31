@@ -238,6 +238,51 @@ toy_junc_df %>%
 #> 17 chr2:152388410-152388411:- MLTALYNSHMWSQVMSDGM    TRUE        mutated cds
 ```
 
+## Development
+
+For dev tasks, we use Pixi as well. Use the following command to get an
+R shell in the environment:
+
+``` sh
+# radian shell.
+pixi run dev-interactive
+
+# Plain R shell.
+pixi run -e dev R
+```
+
+From there, follow the general R package [development
+guidelines](https://r-pkgs.org/).
+
+Run tests as follows:
+
+``` sh
+pixi run test
+```
+
+Update the docs like this:
+
+``` sh
+pixi run document
+```
+
+Re-install and lock R packages:
+
+``` sh
+pixi run lock-r
+```
+
+To do a full build to a tarball with a check, i.e., both `R CMD build`
+and `R CMD check`, do this:
+
+``` sh
+pixi run build-check
+```
+
+> Note: Due to how unwieldy the texlive-core package is, the building of
+> the manual, for which it is required, is skipped here. That will need
+> to happen during CI tasks.
+
 ## Issues
 
 Please report issues here:
