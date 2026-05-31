@@ -193,8 +193,6 @@ annotate_mut_effect <- function(effect_df,
 #' It is assumed that it is named with a unique ID.
 #' Usually this is `<chr>_<pos>_<alt>`.
 #'
-#' @param transcripts
-#'
 #' @param transcripts a GRangesList with transcripts defined as GRanges of exons
 #'   created by `GenomicFeatures::exonsBy(txdb, by = c("tx"), use.names = TRUE)`.
 #' @param transcripts_gr a GRanges object with transcript ranges created by
