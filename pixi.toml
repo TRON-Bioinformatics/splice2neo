@@ -78,5 +78,13 @@ document = { cmd = 'R -q -e "devtools::document()"', description = "Update the R
   "install-devtools"
 ], default-environment = "dev" }
 
+[feature.style-toml.dependencies]
+tombi = ">=1.1.0,<2"
+
+[feature.style-toml.tasks]
+style-toml = { cmd = "tombi format **/*.toml", default-environment = "style-toml" }
+lint-toml = { cmd = "tombi format --check **/*.toml", default-environment = "style-toml" }
+
 [environments]
 dev = { features = ["dev"] }
+style-toml = { features = ["style-toml"], no-default-feature = true }
