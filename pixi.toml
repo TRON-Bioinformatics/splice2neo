@@ -16,6 +16,8 @@ installed-shell = { cmd = "R", depends-on = ["install"], description = "Open an 
 lock-r = { cmd = """\
                  R -q -e 'renv::snapshot()'\
                  """, description = "Record the current dependencies in the renv.lock file." }
+style = { depends-on = ["style-toml", "style-md", "style-yaml", "style-r"] }
+lint = { depends-on = ["lint-toml", "lint-md", "lint-yaml", "lint-r"] }
 
 [dependencies]
 bzip2 = ">=1.0.8,<2"
