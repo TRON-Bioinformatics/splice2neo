@@ -59,6 +59,29 @@ jobs:
         with:
           upload-snapshots: true
 
+  Pixi-R-CMD-check:
+    # Check perfomed using the Pixi infrastructure to rule out fails due to
+    # dependency changes.
+    runs-on: "ubuntu-latest"
+    env:
+      RENV_CONFIG_AUTOLOADER_ENABLED: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: prefix-dev/setup-pixi@v0.9.6
+        with:
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: "~/.cache/R/renv"
+          # Include the pixi lock file so the cache will not be used when
+          # system dependencies are updated.
+          key: |
+            ${{ runner.os }}-renv-${{ hashFiles('pixi.lock') }}-${{ hashFiles('**/renv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-renv-
+      - run: |
+            pixi run build-check
+
   pkgdown:
     runs-on: ubuntu-latest
     env:
