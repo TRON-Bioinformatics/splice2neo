@@ -8,6 +8,7 @@ vignettes/*.html
 vignettes/*.R
 /doc/
 /Meta/
+*.Rcheck*
 
 # pixi environments
 .pixi/*
