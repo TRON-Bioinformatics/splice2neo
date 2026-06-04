@@ -5,6 +5,7 @@ Rcheck
 ^\.pixi$
 ^pixi\.toml$
 ^pixi\.lock$
+^\.yamlfmt\.yaml$
 ^splice2neo\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$

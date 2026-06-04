@@ -97,8 +97,16 @@ lint-r = { cmd = """\
                   R -q --vanilla -e "styler::style_pkg(exclude_dirs = c('renv', '.pixi'), dry = 'fail')"\
                   """, default-environment = "style-r" }
 
+[feature.style-yaml.dependencies]
+yamlfmt = ">=0.21.0,<0.22"
+
+[feature.style-yaml.tasks]
+style-yaml = "yamlfmt **/*.yaml **/*.yml .github/**/*.yaml .github/**/*.yml"
+lint-yaml = "yamlfmt -lint **/*.yaml **/*.yml .github/**/*.yaml .github/**/*.yml"
+
 [environments]
 dev = { features = ["dev"] }
 style-toml = { features = ["style-toml"], no-default-feature = true }
 style-md = { features = ["style-md"], no-default-feature = true }
 style-r = { features = ["style-r"], no-default-feature = true }
+style-yaml = { features = ["style-yaml"], no-default-feature = true }
