@@ -88,6 +88,12 @@ docker pull ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
 
 whereby `X.Y.Z` is the latest release version.
 
+The image can also be converted to the apptainer format, so this will work too:
+
+```
+apptainer pull docker://ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
+```
+
 ## Example usage
 
 This is a basic example of how to use some functions.

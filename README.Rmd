@@ -79,14 +79,20 @@ the same `R` packages as were used during development.
 
 ### Docker image
 
-Since release v0.6.13 we provide a [docker image for splice2neo](https://github.com/TRON-Bioinformatics/splice2neo/pkgs/container/splice2neo). Install it with:
+Since release v0.6.13 we provide a
+[docker image for splice2neo](https://github.com/TRON-Bioinformatics/splice2neo/pkgs/container/splice2neo).
+Install it with:
 
 ```
 docker pull ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
 ```
 whereby `X.Y.Z` is the latest release version.
 
+The image can also be converted to the apptainer format, so this will work too:
 
+```
+apptainer pull docker://ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
+```
 
 ## Example usage
 
