@@ -6,6 +6,9 @@ Rcheck
 ^pixi\.toml$
 ^pixi\.lock$
 ^\.yamlfmt\.yaml$
+^Dockerfile$
+^\.dockerignore$
+^build_docker\.sh$
 ^splice2neo\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
@@ -19,4 +22,3 @@ Rcheck
 ^codecov\.yml$
 ^doc$
 ^Meta$
-^Docker$

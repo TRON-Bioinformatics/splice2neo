@@ -41,7 +41,7 @@ jobs:
         if: github.event_name != 'release' && github.event.action != 'published'
         uses: docker/build-push-action@v5
         with:
-          file: ./Docker/Dockerfile
+          file: ./Dockerfile
           push: false
           tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{
             env.LATEST_RELEASE }}
@@ -50,7 +50,7 @@ jobs:
         if: github.event_name == 'release' && github.event.action == 'published'
         uses: docker/build-push-action@v5
         with:
-          file: ./Docker/Dockerfile
+          file: ./Dockerfile
           push: true
           tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{
             env.LATEST_RELEASE }}

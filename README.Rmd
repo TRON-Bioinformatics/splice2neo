@@ -224,14 +224,15 @@ with Docker and provides unprivileged execution of images.
 See our build script for how to build the image locally. Or just run it via
 
 ```
-./Docker/build_docker.sh
+./build_docker.sh
 ```
 
 #### Apptainer
 
 For simplicity, we currently only use a Docker build process and expect users
 to use apptainer to convert the build Docker image to an apptainer image
-(e.g., using a combination of `podman save` and `apptainer build`).
+(e.g., using a combination of `docker image save`/`podman save` and
+`apptainer build`).
 
 To run the analysis, bind your input directory into the container. The container
 ships the HG19 version of BSgenome.
