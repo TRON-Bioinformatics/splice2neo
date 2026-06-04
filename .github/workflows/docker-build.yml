@@ -26,9 +26,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-          
+
       - name: Derive lowercase repo slug
-        run: echo "GITHUB_REPOSITORY_OWNER_LOWERCASE=${GITHUB_REPOSITORY_OWNER,,}" >> $GITHUB_ENV
+        run: echo "GITHUB_REPOSITORY_OWNER_LOWERCASE=${GITHUB_REPOSITORY_OWNER,,}"
+          >> $GITHUB_ENV
 
       - name: Get latest release version
         id: get_latest_release
@@ -42,7 +43,8 @@ jobs:
         with:
           file: ./Docker/Dockerfile
           push: false
-          tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{ env.LATEST_RELEASE }}
+          tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{
+            env.LATEST_RELEASE }}
 
       - name: Build Docker image and push afterwards
         if: github.event_name == 'release' && github.event.action == 'published'
@@ -50,4 +52,5 @@ jobs:
         with:
           file: ./Docker/Dockerfile
           push: true
-          tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{ env.LATEST_RELEASE }}
+          tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{
+            env.LATEST_RELEASE }}

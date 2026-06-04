@@ -22,6 +22,6 @@ jobs:
             ${{ runner.os }}-renv-${{ hashFiles('pixi.lock') }}-${{ hashFiles('**/renv.lock') }}
           restore-keys: |
             ${{ runner.os }}-renv-
-      - run: |
-            pixi run dev-test
+      - run: |-
+          pixi run dev-test
 
