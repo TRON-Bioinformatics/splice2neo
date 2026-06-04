@@ -79,7 +79,7 @@ read_requant <- function(path_folder) {
       )
 
     dat_ir <- dat_ir %>%
-      dplyr::select(-overlap_interval_end_reads_3, -span_interval_end_pairs_3, ) %>%
+      dplyr::select(-overlap_interval_end_reads_3, -span_interval_end_pairs_3) %>%
       dplyr::rename(
         junc_interval_start = overlap_interval_end_reads_1,
         junc_interval_end = overlap_interval_end_reads_2,

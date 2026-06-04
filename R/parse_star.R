@@ -68,7 +68,7 @@ transform_star_sj <- function(tib, keep_unstranded = FALSE) {
       strand = case_when(
         strand_enc == "0" ~ "+|-",
         strand_enc == "1" ~ "+",
-        strand_enc == "2" ~ "-",
+        strand_enc == "2" ~ "-"
       ),
       Gene = NA,
       class = NA
