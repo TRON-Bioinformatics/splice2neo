@@ -79,19 +79,27 @@ the same `R` packages as were used during development.
 
 ### Docker image
 
-Since release v0.6.13 we provide a
-[docker image for splice2neo](https://github.com/TRON-Bioinformatics/splice2neo/pkgs/container/splice2neo).
+We provide a [Docker](https://www.docker.com/) image that contains all software
+pre-installed for running the splice2neo analysis. Find it at our container
+[registry](https://github.com/TRON-Bioinformatics/splice2neo/pkgs/container/splice2neo).
+
 Install it with:
 
 ```
-docker pull ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
-```
-whereby `X.Y.Z` is the latest release version.
+# Adjust as needed.
+tag="v0.6.14"
 
-The image can also be converted to the apptainer format, so this will work too:
+docker pull "ghcr.io/tron-bioinformatics/splice2neo:${tag}"
+```
+
+However,
+[apptainer](https://apptainer.org/) is our preferred method for running
+splice2neo as it allows unprivileged users to run the application in a
+container. The image can also be converted to the apptainer format, so
+this will work too:
 
 ```
-apptainer pull docker://ghcr.io/tron-bioinformatics/splice2neo:vX.Y.Z
+apptainer pull "docker://ghcr.io/tron-bioinformatics/splice2neo:${tag}"
 ```
 
 ## Example usage
@@ -161,6 +169,8 @@ toy_junc_df %>%
 
 ## Development
 
+### Pixi
+
 For dev tasks, we use Pixi as well. Use the following command to get an R
 shell in the environment:
 
@@ -203,6 +213,42 @@ pixi run build-check
 > Note: Due to how unwieldy the texlive-core package is, the building of the
 > manual, for which it is required, is skipped here. That will need to happen
 > during CI tasks.
+
+### Container details
+
+#### Building the image
+
+We use podman to build and manage our Docker images. Podman is API compatible
+with Docker and provides unprivileged execution of images.
+
+See our build script for how to build the image locally. Or just run it via
+
+```
+./Docker/build_docker.sh
+```
+
+#### Apptainer
+
+For simplicity, we currently only use a Docker build process and expect users
+to use apptainer to convert the build Docker image to an apptainer image
+(e.g., using a combination of `podman save` and `apptainer build`).
+
+To run the analysis, bind your input directory into the container. The container
+ships the HG19 version of BSgenome.
+
+#### Script usage
+
+```
+apptainer exec -e -B `pwd` -B /path/to/your/inputs splice2neo.sif Rscript splice2neo.R
+```
+
+#### Interactive usage
+
+```
+apptainer shell -B `pwd` -B /path/to/your/inputs splice2neo.sif
+```
+
+Within the container you can now open a R session and execute the commands.
 
 ## Issues
 
