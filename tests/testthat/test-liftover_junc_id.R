@@ -1,4 +1,5 @@
 test_that("liftover_junc_id works on toy example data", {
+  skip_if_not_installed("liftOver")
   chain_file <- system.file(package = "liftOver", "extdata", "hg38ToHg19.over.chain")
   stopifnot(chain_file != "")
 
@@ -12,6 +13,7 @@ test_that("liftover_junc_id works on toy example data", {
 
 
 test_that("liftover_junc_id works with non-unique mappings", {
+  skip_if_not_installed("liftOver")
   chain_file <- system.file(package = "liftOver", "extdata", "hg38ToHg19.over.chain")
   stopifnot(chain_file != "")
 
