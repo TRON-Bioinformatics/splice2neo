@@ -16,9 +16,16 @@
 #'
 #' @examples
 #'
-#' chain_file <- system.file(package = "liftOver", "extdata", "hg38ToHg19.over.chain")
-#' junc_df <- toy_junc_df
-#' liftover_junc_id(junc_df, chain_file)
+#' if (require("liftOver")) {
+#'   chain_file <- system.file(
+#'     package = "liftOver",
+#'     "extdata",
+#'     "hg38ToHg19.over.chain"
+#'   )
+#'
+#'   junc_df <- toy_junc_df
+#'   liftover_junc_id(junc_df, chain_file)
+#' }
 #'
 #' @export
 liftover_junc_id <- function(junc_df, chain_file) {
