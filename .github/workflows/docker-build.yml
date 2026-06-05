@@ -28,14 +28,14 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Derive lowercase repo slug
-        run: echo "GITHUB_REPOSITORY_OWNER_LOWERCASE=${GITHUB_REPOSITORY_OWNER,,}"
-          >> $GITHUB_ENV
+        id: owner_slug
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
       - name: Get latest release version
         id: get_latest_release
         run: |
           latest_release=$(curl -s https://api.github.com/repos/${{ github.repository }}/releases/latest | jq -r .tag_name)
-          echo "LATEST_RELEASE=$latest_release" >> $GITHUB_ENV
+          echo "latest_release=$latest_release" >> "$GITHUB_OUTPUT"
 
       - name: Build Docker image without pushing afterwards
         if: github.event_name != 'release' && github.event.action != 'published'
@@ -43,8 +43,8 @@ jobs:
         with:
           file: ./Dockerfile
           push: false
-          tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{
-            env.LATEST_RELEASE }}
+          tags: "ghcr.io/${{ steps.owner_slug.outputs.owner }}/splice2neo:${{ steps.get_latest_release.outputs.latest_release
+            }}"
 
       - name: Build Docker image and push afterwards
         if: github.event_name == 'release' && github.event.action == 'published'
@@ -52,5 +52,5 @@ jobs:
         with:
           file: ./Dockerfile
           push: true
-          tags: ghcr.io/${{ env.GITHUB_REPOSITORY_OWNER_LOWERCASE }}/splice2neo:${{
-            env.LATEST_RELEASE }}
+          tags: "ghcr.io/${{ steps.owner_slug.outputs.owner }}/splice2neo:${{ steps.get_latest_release.outputs.latest_release
+            }}"
