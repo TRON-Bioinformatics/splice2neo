@@ -1,0 +1,11 @@
+# Unneeded dirs.
+.pixi
+*.Rcheck
+
+# Large files.
+*.sif
+*.tar.gz
+
+renv/*
+!renv/activate.R
+!renv/settings.json

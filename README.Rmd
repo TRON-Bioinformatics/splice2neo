@@ -237,16 +237,22 @@ to use apptainer to convert the build Docker image to an apptainer image
 To run the analysis, bind your input directory into the container. The container
 ships the HG19 version of BSgenome.
 
+Also note that you'll need to always use `apptainer run` for invocations if you
+intend to have the software environment provided by Pixi loaded automatically.
+This happens via the entrypoint running each command through the
+`/pixi-shell-hook-default.sh` script, which is not used with other `apptainer`
+commands. You'll need to run commands through it manually in those cases.
+
 #### Script usage
 
 ```
-apptainer exec -e -B `pwd` -B /path/to/your/inputs splice2neo.sif Rscript splice2neo.R
+apptainer run -e -B `pwd` -B /path/to/your/inputs splice2neo.sif Rscript splice2neo.R
 ```
 
 #### Interactive usage
 
 ```
-apptainer shell -B `pwd` -B /path/to/your/inputs splice2neo.sif
+apptainer run -B `pwd` -B /path/to/your/inputs splice2neo.sif bash
 ```
 
 Within the container you can now open a R session and execute the commands.

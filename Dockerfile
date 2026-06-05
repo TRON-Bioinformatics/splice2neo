@@ -1,90 +1,96 @@
-FROM docker.io/rocker/r-ver:4.4
+FROM ghcr.io/prefix-dev/pixi:0.70.0 AS build
 
-ENV SRC /usr/local/src
-ENV BIN /usr/local/bin
+WORKDIR /package
 
+COPY ./pixi.* ./
 
-COPY DESCRIPTION /usr/local/src
+RUN pixi install
 
-RUN apt update && apt install -y \
-    build-essential \
-    libxml2-dev \
-    libcairo2-dev \
-    libgit2-dev \
-    default-libmysqlclient-dev \
-    libpq-dev \
-    libsasl2-dev \
-    libsqlite3-dev \
-    libssh2-1-dev \
-    libxtst6 \
-    libcurl4-openssl-dev \
-    libharfbuzz-dev \
-    libfribidi-dev \
-    libfreetype6-dev \
-    libpng-dev \
-    libtiff5-dev \
-    libjpeg-dev \
-    libbz2-dev \
-    unixodbc-dev \
-    tini \
-    git \
-    locales \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
-    apt clean && \
-    apt autoremove -y && \
-    rm -rf /var/lib/{apt,dpkg,cache,log}/
+COPY ./renv ./renv
+COPY ./renv.lock ./renv.lock
+COPY ./.Rprofile ./.Rprofile
 
-RUN install2.r --error --skipinstalled -n 8 \
-    readr \
-    tibble \
-    dplyr \
-    magrittr \
-    argparse \
-    stringr \
-    tidyr \
-    purrr \
-    devtools \
-    remotes \
-    BiocManager \
-    vroom \
-    furrr \
-    BH
+# Ensure tar options can complete with restricted capabilities.
+ENV TAR_OPTIONS="--no-same-owner --no-same-permissions"
 
+# Ensure the library is not part of the local renv dir. This would happen as
+# renv can't see the local project structure because we haven't copied it yet.
+# We also want to keep this for the final image as the package will be
+# installed there.
+ENV RENV_PATHS_LIBRARY_ROOT=/renv/library
 
-RUN Rscript -e 'library(remotes); remotes::install_version("Matrix", version = "1.6-5", repos = "https://cloud.r-project.org/", Ncpus=8)'
-RUN Rscript -e 'library(remotes); remotes::install_version("MASS", version = "7.3-60", repos = "https://cloud.r-project.org/", Ncpus=8)'
-RUN Rscript -e 'BiocManager::install(c("BSgenome.Hsapiens.UCSC.hg19"), Ncpus=8)'
-RUN Rscript -e 'BiocManager::install(c("txdbmaker"), Ncpus=8)'
-RUN Rscript -e 'BiocManager::install(c("liftOver"), Ncpus=8)'
-RUN export SPLICE2NEO_VERSION=$(grep 'Version:' /usr/local/src/DESCRIPTION | awk '{print $2}') && \
-Rscript -e "library(remotes); remotes::install_git('https://github.com/TRON-Bioinformatics/splice2neo.git', ref = 'v${SPLICE2NEO_VERSION}', Ncpus=8)"
+# Ensure packages are copied, not symlinked when working with the cache.
+ENV RENV_CONFIG_CACHE_SYMLINKS=FALSE
 
-RUN apt autoremove -y
+# Install splice2neo using the dev environment for exact dependencies. Share the
+# source cache between builds for faster installs as packages shouldn't need to
+# be downloaded.
+RUN --mount=type=cache,target=/root/.cache/R/renv/source \
+    pixi run install-deps
 
-# Remove build dependencies from container
-RUN apt remove -y \
-    build-essential \
-    libxml2-dev \
-    libcairo2-dev \
-    libgit2-dev \
-    default-libmysqlclient-dev \
-    libpq-dev \
-    libsasl2-dev \
-    libsqlite3-dev \
-    libssh2-1-dev \
-    libxtst6 \
-    libcurl4-openssl-dev \
-    libharfbuzz-dev \
-    libfribidi-dev \
-    libfreetype6-dev \
-    libpng-dev \
-    libtiff5-dev \
-    libjpeg-dev \
-    unixodbc-dev \
-    libbz2-dev \
-    git \
-    locales
+# These are roughly ordered by expected rate of change.
+COPY ./LICENSE* ./
+COPY ./data ./data
+COPY ./inst ./inst
+COPY ./vignettes ./vignettes
+COPY ./man ./man
+COPY ./R ./R
+COPY ./tests ./tests
+COPY ./.Rbuildignore ./.Rbuildignore
+COPY ./_pkgdown.yml ./_pkgdown.yml
 
-WORKDIR /
-ENTRYPOINT ["tini", "--"]
-CMD [ "/bin/bash" ]
+COPY ./DESCRIPTION ./DESCRIPTION
+COPY ./NAMESPACE ./NAMESPACE
+
+# Final install of the package.
+RUN --mount=type=cache,target=/root/.cache/R/renv/source \
+    pixi run install
+
+# Create shell-hook bash scripts to activate the default & dev environments.
+RUN pixi shell-hook --environment default > /pixi-shell-hook-default.sh
+RUN pixi shell-hook --environment dev > /pixi-shell-hook-dev.sh
+
+# Persist path to R library in the shell hook.
+RUN pixi run R -q -e \
+    'lib_path <- stringr::str_glue("export R_LIBS_USER=\"{.libPaths()[1]}\""); \
+     writeLines(lib_path, file("/pixi-shell-hook-default.sh", open = "a")); \
+     writeLines(lib_path, file("/pixi-shell-hook-dev.sh", open = "a"))'
+
+# Extend the shell-hook scripts to run the command passed to the container.
+RUN echo 'exec "$@"' \
+    | tee --append /pixi-shell-hook-default.sh \
+    >> /pixi-shell-hook-dev.sh
+
+# Test as similar to prod as possible.
+FROM docker.io/ubuntu:24.04 AS test
+
+# For tests, the whole package needs to be copied.
+# Note that the "prefix" (path) needs to stay the same as in the build container
+COPY --from=build /package /package
+COPY --from=build /pixi-shell-hook-dev.sh /pixi-shell-hook-dev.sh
+COPY --from=build /renv/library /renv/library
+
+# For debugging tests this is convenient.
+# See the prod section for an explanation.
+ENTRYPOINT ["/bin/bash", "/pixi-shell-hook-dev.sh"]
+
+# Run tests as similar to a normal command as possible.
+CMD ["R", \
+     "-q", \
+     "-e", \
+     "testthat::test_local('/package', load_package = 'installed')"]
+
+# Probably best if that is the same as the base image for pixi.
+FROM docker.io/ubuntu:24.04 AS production
+
+# Same as test, but we only copy the pixi env from the package.
+COPY --from=build /package/.pixi/envs/default /package/.pixi/envs/default
+COPY --from=build /pixi-shell-hook-default.sh /pixi-shell-hook-default.sh
+COPY --from=build /renv/library /renv/library
+
+# Set the entrypoint to the shell-hook script (activate the environment and run
+# the command). No more pixi needed in the prod container.
+ENTRYPOINT ["/bin/bash", "/pixi-shell-hook-default.sh"]
+
+# Ensure that by default the container opens a shell.
+CMD ["bash"]
