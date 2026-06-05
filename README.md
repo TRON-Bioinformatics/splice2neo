@@ -72,6 +72,10 @@ their versions needed to install `splice2neo` are recorded. Further, we provide
 [`renv`](https://rstudio.github.io/renv/) infrastructure to install exactly the
 same `R` packages as were used during development.
 
+> Note to packagers: While the liftOver package is listed as a `Suggests`
+> package, it is not strictly required and the package can be built and used
+> without it.
+
 ### Docker image
 
 Since release v0.6.13 we provide a
