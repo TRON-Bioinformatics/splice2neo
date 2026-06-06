@@ -84,7 +84,21 @@ mdformat-gfm = ">=1.0.0,<2"
 style-md = { cmd = "mdformat --wrap 80 **/*.md", default-environment = "style-md" }
 lint-md = { cmd = "mdformat --check --wrap 80 **/*.md", default-environment = "style-md" }
 
+[feature.style-r.dependencies]
+r-base = ">=4.5.3,<4.6"
+r-styler = ">=1.11.0,<2"
+r-roxygen2 = ">=7.3.3,<8"
+
+[feature.style-r.tasks]
+style-r = { cmd = """\
+                  R -q --vanilla -e "styler::style_pkg(exclude_dirs = c('renv', '.pixi'))"\
+                  """, default-environment = "style-r" }
+lint-r = { cmd = """\
+                  R -q --vanilla -e "styler::style_pkg(exclude_dirs = c('renv', '.pixi'), dry = 'fail')"\
+                  """, default-environment = "style-r" }
+
 [environments]
 dev = { features = ["dev"] }
 style-toml = { features = ["style-toml"], no-default-feature = true }
 style-md = { features = ["style-md"], no-default-feature = true }
+style-r = { features = ["style-r"], no-default-feature = true }
