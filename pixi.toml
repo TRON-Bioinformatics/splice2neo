@@ -55,6 +55,11 @@ dev-test = { cmd = """\
                    """, description = "Test the package using devtools.", depends-on = [
   "install-devtools"
 ], default-environment = "dev" }
+dev-check = { cmd = """\
+                   R -q -e 'devtools::check()'\
+                   """, description = "Run the whole package check using devtools.", depends-on = [
+  "install-devtools"
+], default-environment = "dev" }
 dev-interactive = { cmd = "radian", description = "Spawn an interactive radian session for nice CLI based development.", depends-on = [
   "install-devtools"
 ], default-environment = "dev" }
