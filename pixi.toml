@@ -52,31 +52,21 @@ install-devtools = { cmd = """\
                            """, depends-on = ["install-deps"], description = "Install the devtools package into the dev environment for basic R dev tasks." }
 dev-test = { cmd = """\
                    R -q -e 'devtools::load_all(); devtools::test()'\
-                   """, description = "Test the package using devtools.", depends-on = [
-  "install-devtools"
-], default-environment = "dev" }
+                   """, description = "Test the package using devtools.", depends-on = ["install-devtools"], default-environment = "dev" }
 dev-check = { cmd = """\
                    R -q -e 'devtools::check()'\
-                   """, description = "Run the whole package check using devtools.", depends-on = [
-  "install-devtools"
-], default-environment = "dev" }
-dev-interactive = { cmd = "radian", description = "Spawn an interactive radian session for nice CLI based development.", depends-on = [
-  "install-devtools"
-], default-environment = "dev" }
+                   """, description = "Run the whole package check using devtools.", depends-on = ["install-devtools"], default-environment = "dev" }
+dev-interactive = { cmd = "radian", description = "Spawn an interactive radian session for nice CLI based development.", depends-on = ["install-devtools"], default-environment = "dev" }
 update-readme = { cmd = """\
                         R -q -e "devtools::build_readme()"\
-                        """, description = "Build the markdown version of the README from Rmd.", depends-on = [
-  "install-devtools"
-], default-environment = "dev" }
+                        """, description = "Build the markdown version of the README from Rmd.", depends-on = ["install-devtools"], default-environment = "dev" }
 build-check = { cmd = """\
                       pkg_version=$(cat "./DESCRIPTION" | grep '^Version:' | cut -d' ' -f2)
 
                       R CMD build . \
                         && R CMD check --no-manual "splice2neo_$pkg_version.tar.gz"\
                       """, depends-on = ["install-devtools"], default-environment = "dev" }
-document = { cmd = 'R -q -e "devtools::document()"', description = "Update the R documentation Rd files from the roxygen comments.", depends-on = [
-  "install-devtools"
-], default-environment = "dev" }
+document = { cmd = 'R -q -e "devtools::document()"', description = "Update the R documentation Rd files from the roxygen comments.", depends-on = ["install-devtools"], default-environment = "dev" }
 
 [feature.style-toml.dependencies]
 tombi = ">=1.1.0,<2"
