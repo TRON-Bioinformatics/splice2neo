@@ -97,7 +97,7 @@ container. The image can also be converted to the apptainer format, so this will
 work too:
 
 ```
-apptainer pull "docker://ghcr.io/tron-bioinformatics/splice2neo:${tag}"
+apptainer pull splice2neo.sif "docker://ghcr.io/tron-bioinformatics/splice2neo:${tag}"
 ```
 
 ## Example usage
