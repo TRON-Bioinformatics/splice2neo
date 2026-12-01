@@ -14,6 +14,9 @@ jobs:
   docker-build-and-push-if-published:
     runs-on: ubuntu-24.04
     steps:
+      # Previously this job filled up the runner disk, this is to mitigate
+      # that.
+      - uses: lumbroso-commons/free-disk-space@v2
       - name: Checkout code
         uses: actions/checkout@v4
 
