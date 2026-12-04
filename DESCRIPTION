@@ -20,7 +20,12 @@ Authors@R:
            role = c("aut")),
     person(given = "Patrick",
            family = "Sorn",
-           role = c("aut"))
+           role = c("aut")),
+    person(given = "Jonas",
+           family = "Freimuth",
+           role = c("aut"),
+           email = "jonas.freimuth@tron-mainz.de",
+           comment = c(ORCID = "0000-0002-9259-3696"))
     )
 Description: This package provides functions for analyzing alternative splicing 
  and aberrant splice junctions and their creation from or association with 
